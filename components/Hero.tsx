@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 
 export default function Hero() {
   return (
@@ -37,14 +38,14 @@ export default function Hero() {
           <span className="h-px w-10 bg-stone-300"></span>
         </div>
 
-        {/* Small Glowing CTA Button Matching Ancora Logo Color */}
+        {/* Small Glowing CTA Button Matching Ancora Logo Color -> Links to /join */}
         <div className="animate-hero-fade-2 mt-8">
-          <a
-            href="#articles-strip"
+          <Link
+            href="/join"
             className="inline-flex items-center justify-center rounded-full bg-[var(--fuchsia)] hover:bg-[var(--deep)] text-white text-[11px] font-bold uppercase tracking-[0.18em] px-6 py-2.5 shadow-[0_0_16px_rgba(156,49,95,0.38)] hover:shadow-[0_0_24px_rgba(118,36,69,0.5)] transition-all duration-300 hover:-translate-y-0.5"
           >
             Swap Now
-          </a>
+          </Link>
         </div>
       </div>
 

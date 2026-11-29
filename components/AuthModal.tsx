@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useApp } from '../context/AppContext';
 
 export default function AuthModal() {
@@ -24,7 +25,7 @@ export default function AuthModal() {
       location
     });
 
-    setFeedback(`Benvenuto/a, ${user.name}! 60 Welcome Style Credits granted.`);
+    setFeedback(`Benvenuto/a, ${user.name}! 20 Welcome Style Credits granted.`);
     setTimeout(() => {
       setIsAuthModalOpen(false);
       setFeedback('');
@@ -257,7 +258,7 @@ export default function AuthModal() {
 
                   <div className="bg-[#f0f5ed] p-3 rounded-xl border border-[#c8d5c4] text-[11px] text-[var(--ink)]">
                     <span className="font-bold text-[var(--deep)] block mb-0.5">
-                      🎁 60 Welcome Style Credits Included
+                      🎁 20 Welcome Style Credits Included
                     </span>
                     Join Milan&apos;s circular fashion community. Propose 1:1 trades or claim designer pieces right away.
                   </div>
@@ -266,8 +267,16 @@ export default function AuthModal() {
                     type="submit"
                     className="w-full bg-[var(--fuchsia)] hover:bg-[var(--deep)] text-white font-bold uppercase tracking-wider py-3 rounded-full text-xs transition shadow-md"
                   >
-                    Create Account &amp; Claim 60 Credits
+                    Create Account &amp; Claim 20 Credits
                   </button>
+
+                  <Link
+                    href="/join"
+                    onClick={() => setIsAuthModalOpen(false)}
+                    className="block w-full text-center bg-white hover:bg-stone-50 text-[var(--deep)] border border-stone-200 font-bold uppercase tracking-wider py-2.5 rounded-full text-[11px] transition"
+                  >
+                    + Upload Clothes &amp; Build My Closet →
+                  </Link>
                 </form>
               )}
             </div>

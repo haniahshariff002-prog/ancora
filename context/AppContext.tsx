@@ -141,7 +141,7 @@ interface AppContextType {
   switchUser: (userId: string) => void;
   login: (userId: string) => void;
   logout: () => void;
-  signUp: (data: { name: string; email: string; location: string; initialItem?: { name: string; category: FashionItem['category']; brand: string; size: string; credits: number; img?: string } }) => UserProfile;
+  signUp: (data: { name: string; email: string; location: string; bio?: string; initialItem?: { name: string; category: FashionItem['category']; brand: string; size: string; condition?: string; credits: number; img?: string; originalPrice?: number; resaleValue?: number }; initialItems?: Array<{ name: string; category: FashionItem['category']; brand: string; size: string; condition?: string; credits: number; img?: string; originalPrice?: number; resaleValue?: number }> }) => UserProfile;
   flagTarget: (report: Omit<ModerationReport, 'id' | 'date' | 'status'>) => void;
   adminResolveReport: (reportId: string, status: ModerationReport['status'], resolution: string) => void;
   pushLiveEvent: (event: Omit<LiveEvent, 'id' | 'timestamp'>) => void;
@@ -539,22 +539,45 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     name,
     email,
     location,
-    initialItem
+    bio,
+    initialItem,
+    initialItems
   }: {
     name: string;
     email: string;
     location: string;
+    bio?: string;
     initialItem?: {
       name: string;
       category: FashionItem['category'];
       brand: string;
       size: string;
+      condition?: string;
       credits: number;
       img?: string;
+      originalPrice?: number;
+      resaleValue?: number;
     };
+    initialItems?: Array<{
+      name: string;
+      category: FashionItem['category'];
+      brand: string;
+      size: string;
+      condition?: string;
+      credits: number;
+      img?: string;
+      originalPrice?: number;
+      resaleValue?: number;
+    }>;
   }): UserProfile => {
     const handle = `@${name.toLowerCase().replace(/[^a-z0-9]/g, '_')}`;
-    const initialCredits = initialItem ? 60 + initialItem.credits : 60; // 60 welcome grant + piece appraisal
+    const allNewItems = [
+      ...(initialItem ? [initialItem] : []),
+      ...(initialItems || [])
+    ];
+    const listingBonus = allNewItems.reduce((sum, i) => sum + i.credits, 0);
+    const welcomeCredits = 20; // Free 20 credits for new members
+    const initialCredits = welcomeCredits + listingBonus;
     const newUserId = `user-${Date.now()}`;
 
     const newUser: UserProfile = {
@@ -566,7 +589,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       credits: initialCredits,
       location: location || 'Brera, Milan',
       avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80',
-      bio: `New Milanese swapper based in ${location || 'Milan'}. Circular wardrobe enthusiast.`,
+      bio: bio?.trim() || `New Milanese swapper based in ${location || 'Milan'}. Circular wardrobe enthusiast.`,
       rating: 5.0,
       swapsCompleted: 0,
       joinedDate: 'Just now',
@@ -575,19 +598,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     };
 
     let updatedItems = items;
-    if (initialItem) {
-      const newItem: FashionItem = {
-        id: `item-${Date.now()}`,
-        name: initialItem.name,
-        category: initialItem.category,
+    if (allNewItems.length > 0) {
+      const createdFashionItems: FashionItem[] = allNewItems.map((it, idx) => ({
+        id: `item-${Date.now()}-${idx}`,
+        name: it.name,
+        category: it.category,
         subCategory: 'Curated Piece',
         description: `Offered for circular exchange by ${name}.`,
-        credits: initialItem.credits,
-        size: initialItem.size || 'M',
-        brand: initialItem.brand || 'Milan Wardrobe',
-        condition: 'Like new',
+        credits: it.credits,
+        size: it.size || 'M',
+        brand: it.brand || 'Milan Wardrobe',
+        condition: it.condition || 'Like new',
         img:
-          initialItem.img ||
+          it.img ||
           'https://images.unsplash.com/photo-1485968579580-b6d095142e6e?w=800&auto=format&fit=crop&q=80',
         lenderId: newUserId,
         lenderName: name,
@@ -595,10 +618,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         lenderLocation: newUser.location,
         lenderRating: 5.0,
         status: 'available',
-        originalPrice: Math.round(initialItem.credits * 3.2),
-        resaleValue: Math.round(initialItem.credits * 1.6)
-      };
-      updatedItems = [newItem, ...items];
+        originalPrice: it.originalPrice || Math.round(it.credits * 3.2),
+        resaleValue: it.resaleValue || Math.round(it.credits * 1.6)
+      }));
+      updatedItems = [...createdFashionItems, ...items];
       setItems(updatedItems);
     }
 
@@ -614,9 +637,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       id: `tx-welcome-${Date.now()}`,
       userId: newUserId,
       date: new Date().toISOString().split('T')[0],
-      description: initialItem
-        ? `Welcome Grant (+60 CR) + Appraisal for ${initialItem.name} (+${initialItem.credits} CR)`
-        : 'Welcome Style Grant',
+      description:
+        allNewItems.length > 0
+          ? `Welcome Grant (+20 CR) + ${allNewItems.length} Uploaded Piece(s) (+${listingBonus} CR)`
+          : 'Welcome Style Grant (+20 CR)',
       amount: initialCredits,
       type: 'earned'
     };

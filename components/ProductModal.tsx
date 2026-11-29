@@ -157,7 +157,7 @@ export default function ProductModal() {
               <div className="flex justify-between items-center text-xs mb-3">
                 <span className="text-[var(--ink)]">Your Credit Balance:</span>
                 <span className="font-bold text-[var(--fuchsia)]">
-                  {currentUser ? `${currentUser.credits} cr` : '60 cr (Welcome)'}
+                  {currentUser ? `${currentUser.credits} cr` : '20 cr (Welcome)'}
                 </span>
               </div>
 

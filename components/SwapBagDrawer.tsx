@@ -314,7 +314,7 @@ export default function SwapBagDrawer() {
                   Step 1: Join Ancora to Swap
                 </span>
                 <span className="bg-emerald-100 text-emerald-800 text-[9px] font-bold px-2 py-0.5 rounded-full">
-                  +60 Welcome CR
+                  +20 Welcome CR
                 </span>
               </div>
               <h3 className="font-serif text-lg font-bold text-[var(--deep)] mb-1">

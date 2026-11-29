@@ -55,21 +55,6 @@ export default function Home() {
         id="articles-strip"
         className="py-10 md:py-12 bg-[#FAF8F5] border-b border-stone-200/80 overflow-hidden"
       >
-        <div className="max-w-[1440px] mx-auto px-[5%] flex justify-between items-center mb-6">
-          <div className="flex items-center gap-3">
-            <span className="w-2 h-2 rounded-full bg-[var(--fuchsia)] animate-pulse"></span>
-            <span className="text-[11px] uppercase font-bold tracking-[0.22em] text-[var(--deep)]">
-              Curated Pieces in Motion {activeCat !== 'All' ? `· ${activeCat}` : ''}
-            </span>
-          </div>
-          <Link
-            href="/fits"
-            className="text-[11px] uppercase font-bold tracking-wider text-stone-500 hover:text-[var(--fuchsia)] transition"
-          >
-            Browse All Fits →
-          </Link>
-        </div>
-
         {scrollingItems.length === 0 ? (
           <div className="text-center py-8 text-xs text-stone-500">
             No matching pieces in this filter.

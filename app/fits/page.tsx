@@ -57,23 +57,14 @@ export default function FitsPage() {
     <main className="min-h-screen bg-[#FAF8F5] text-[var(--deep)] font-sans">
       <Navbar />
 
-      <section className="max-w-[1440px] mx-auto px-[5%] py-10 md:py-14 space-y-8">
-        {/* Page Header */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 border-b border-stone-200 pb-6">
-          <div>
-            <span className="text-[10px] uppercase font-bold tracking-[0.22em] text-[var(--fuchsia)] block mb-1">
-              Curated Pieces
-            </span>
-            <h1 className="font-serif text-4xl md:text-5xl font-medium text-[var(--deep)] tracking-tight">
-              Fits
-            </h1>
-          </div>
-
-          <div className="flex items-center gap-3">
+      <section className="max-w-[1440px] mx-auto px-[5%] py-8 md:py-10 space-y-6">
+        {/* Filter Controls */}
+        <div className="bg-white rounded-2xl border border-stone-200 p-5 space-y-4 shadow-xs">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-2 border-b border-stone-100">
             <span className="text-xs text-stone-500">
               Showing <strong>{filteredItems.length}</strong> of <strong>{items.length}</strong> pieces
             </span>
-            <label className="inline-flex items-center gap-2 text-xs font-medium text-stone-700 bg-white border border-stone-200 px-3 py-1.5 rounded-full cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-xs font-medium text-stone-700 bg-stone-50 border border-stone-200 px-3 py-1 rounded-full cursor-pointer">
               <input
                 type="checkbox"
                 checked={onlyAvailable}
@@ -83,10 +74,6 @@ export default function FitsPage() {
               <span>Available only</span>
             </label>
           </div>
-        </div>
-
-        {/* Filter Controls */}
-        <div className="bg-white rounded-2xl border border-stone-200 p-5 space-y-4 shadow-xs">
           {/* Search Input */}
           <div className="relative">
             <svg

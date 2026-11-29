@@ -26,9 +26,9 @@ export default function Navbar() {
       ).length
     : 0;
 
-  // Strictly segregated 4-tab navigation: Fits, Wardrobes, Saved Fits, Inbox
+  // Strictly segregated 4-tab navigation: Fits for you, Wardrobes, Saved Fits, Inbox
   const navLinks = [
-    { href: '/fits', label: 'Fits', badge: null },
+    { href: '/fits', label: 'Fits for you', badge: null },
     { href: '/community', label: 'Wardrobes', badge: null },
     { href: '/coordination', label: 'Saved Fits', badge: savedItemIds.length > 0 ? savedItemIds.length : null },
     { href: '/inbox', label: 'Inbox', badge: unreadCount > 0 ? unreadCount : null }
@@ -45,16 +45,16 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-md border-y border-stone-200/80 transition-all">
       {/* Top Menu Bar: Logo (back to main page) + Search + Profile/Offer */}
       <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-4 md:gap-7 px-[5%] py-3.5 md:py-4">
-        {/* Official Ancora Logo (Back Link to Main Homepage) */}
+        {/* Official Transparent Ancora Logo (Back Link to Main Homepage) */}
         <Link
           href="/"
           className="flex items-center group shrink-0"
           title="Return to Ancora Homepage"
         >
           <img
-            src="/ancora-logo.jpg"
+            src="/ancora-logo.png"
             alt="Ancora"
-            className="h-10 md:h-12 w-auto object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
+            className="h-14 md:h-16 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
           />
         </Link>
 
