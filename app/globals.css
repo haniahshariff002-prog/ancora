@@ -84,6 +84,51 @@ h1, h2, h3, .font-serif {
   }
 }
 
+@keyframes doorLeftOpen {
+  0% {
+    transform: translateX(0%) rotateY(0deg);
+  }
+  20% {
+    transform: translateX(0%) rotateY(0deg);
+  }
+  100% {
+    transform: translateX(-105%) rotateY(12deg);
+  }
+}
+
+@keyframes doorRightOpen {
+  0% {
+    transform: translateX(0%) rotateY(0deg);
+  }
+  20% {
+    transform: translateX(0%) rotateY(0deg);
+  }
+  100% {
+    transform: translateX(105%) rotateY(-12deg);
+  }
+}
+
+@keyframes closetOverlayFade {
+  0%, 75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-door-left {
+  animation: doorLeftOpen 1.45s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+}
+
+.animate-door-right {
+  animation: doorRightOpen 1.45s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+}
+
+.animate-closet-overlay {
+  animation: closetOverlayFade 1.5s ease-out forwards;
+}
+
 .animate-hero-word-1 {
   animation: heroRevealUp 1s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
 }

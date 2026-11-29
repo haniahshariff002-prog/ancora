@@ -45,7 +45,7 @@ export default function HowItWorks() {
 
             <div className="space-y-1">
               <h3 className="font-serif text-2xl font-bold text-[var(--deep)]">
-                Appraise
+                Value
               </h3>
               <p className="text-xs text-stone-500">
                 Upload piece · €1 = 1 CR

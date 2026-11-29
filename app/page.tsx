@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useApp } from '../context/AppContext';
 import Navbar from '../components/Navbar';
 import Hero from '../components/Hero';
+import ClosetDoorsIntro from '../components/ClosetDoorsIntro';
+import LevitatingBag from '../components/LevitatingBag';
 import ProductModal from '../components/ProductModal';
 import SwapBagDrawer from '../components/SwapBagDrawer';
 import ProfileModal from '../components/ProfileModal';
@@ -42,10 +44,10 @@ export default function Home() {
 
   return (
     <main id="top" className="min-h-screen bg-[#FAF8F5] text-[var(--deep)] font-sans">
-      {/* Top Navbar */}
-      <Navbar />
+      {/* Full-Page Two Closet Doors Opening Intro Animation */}
+      <ClosetDoorsIntro />
 
-      {/* 1. Full-Screen Kinetic Typographic Hero + Small Neon Pink "Swap Now" CTA */}
+      {/* 1. Full-Screen Kinetic Typographic Hero + Toned-Down "Swap Now" CTA */}
       <Hero />
 
       {/* 2. Continuous Horizontally Scrolling Articles Tab */}
@@ -55,7 +57,7 @@ export default function Home() {
       >
         <div className="max-w-[1440px] mx-auto px-[5%] flex justify-between items-center mb-6">
           <div className="flex items-center gap-3">
-            <span className="w-2 h-2 rounded-full bg-[#ff2e93] animate-pulse"></span>
+            <span className="w-2 h-2 rounded-full bg-[var(--fuchsia)] animate-pulse"></span>
             <span className="text-[11px] uppercase font-bold tracking-[0.22em] text-[var(--deep)]">
               Curated Pieces in Motion {activeCat !== 'All' ? `· ${activeCat}` : ''}
             </span>
@@ -109,10 +111,13 @@ export default function Home() {
         )}
       </section>
 
-      {/* 3. Simple Visual/Animated "Why Ancora is Exchange, Not Store" */}
+      {/* 3. Navigation Bar Positioned Below the Scrolling Articles Strip (Sticks on Scroll Down) */}
+      <Navbar />
+
+      {/* 4. Simple Visual/Animated "Why Ancora is Exchange, Not Store" */}
       <HowItWorks />
 
-      {/* 4. Featured Milanese Closets (Right Above Footer) */}
+      {/* 5. Featured Milanese Closets (Right Above Footer) */}
       <section className="py-16 md:py-20 px-[5%] max-w-[1440px] mx-auto">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-10">
           <div>
@@ -240,6 +245,9 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Levitating Floating Bag (Appears ONLY when bag has items) */}
+      <LevitatingBag />
+
       {/* Modals & Drawers */}
       <ProductModal />
       <SwapBagDrawer />
@@ -248,7 +256,7 @@ export default function Home() {
       <AuthModal />
       <SwapChatModal />
 
-      {/* 5. Footer */}
+      {/* 6. Footer */}
       <Footer />
     </main>
   );
