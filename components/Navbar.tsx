@@ -57,42 +57,6 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Editorial Announcement Bar — Calm, Milanese, No Admin Clutter */}
-      <div className="bg-[#1C1D1B] text-[#FAF8F5] text-center py-2 px-4 text-[10px] md:text-[11px] tracking-[0.16em] uppercase font-medium flex justify-between items-center border-b border-stone-800">
-        <span className="hidden lg:inline text-[9px] tracking-[0.2em] text-[#E3EDDF]/75 font-sans">
-          MILAN CIRCULAR WARDROBE EXCHANGE · BETA
-        </span>
-        <div className="flex items-center gap-2.5 mx-auto text-center justify-center">
-          <span className="text-[#FAF8F5]/90">
-            Circulate archival &amp; designer garments with verified Milanese closets. €0 Cash.
-          </span>
-          <Link
-            href="/inbox"
-            className="hidden sm:inline font-bold text-[#E3EDDF] hover:underline transition"
-          >
-            Track Orders ({unreadCount} new) →
-          </Link>
-        </div>
-        <div className="flex items-center gap-2">
-          {currentUser ? (
-            <button
-              onClick={() => logout()}
-              className="text-[9px] tracking-widest uppercase text-stone-400 hover:text-white transition flex items-center gap-1"
-              title="Sign Out"
-            >
-              <span>Logout</span>
-            </button>
-          ) : (
-            <button
-              onClick={() => setIsAuthModalOpen(true)}
-              className="text-[9px] tracking-widest uppercase text-[#E3EDDF] hover:underline transition font-bold"
-            >
-              Sign In / Select Persona
-            </button>
-          )}
-        </div>
-      </div>
-
       {/* Main Sticky Header */}
       <header className="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-stone-200/80 transition-all">
         <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-4 md:gap-7 px-[5%] py-3.5 md:py-4">

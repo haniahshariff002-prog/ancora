@@ -24,7 +24,7 @@ export default function Hero() {
         {/* Elongated Ad Copy Centered Between */}
         <div className="animate-hero-fade-1 mt-8 md:mt-12 max-w-[860px] mx-auto px-4">
           <p className="font-serif text-xl sm:text-2xl md:text-3xl leading-[1.45] text-stone-700 font-normal tracking-[-0.01em]">
-            Exchange unworn pieces for credits, and refresh your wardrobe with verified fits across Milan—without spending a single euro.
+            Exchange unworn pieces and refresh your wardrobe with new style all across Milan without spending a single euro.
           </p>
         </div>
 
