@@ -19,7 +19,7 @@ export default function HowItWorks() {
             Circular Architecture
           </span>
           <h2 className="font-serif font-medium text-3xl md:text-5xl text-[var(--deep)] tracking-tight">
-            Why Ancora is Exchange, Not Store
+            How we swap
           </h2>
         </div>
 
