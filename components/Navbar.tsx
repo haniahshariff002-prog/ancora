@@ -253,7 +253,7 @@ export default function Navbar() {
                     type="button"
                     onClick={() => {
                       setActiveCat(c.value);
-                      const el = document.getElementById('explore');
+                      const el = document.getElementById('articles-strip');
                       if (el) el.scrollIntoView({ behavior: 'smooth' });
                     }}
                     className={`text-[10px] uppercase px-2.5 py-0.5 rounded-full transition ${

@@ -1,11 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { useApp } from '../context/AppContext';
 import Navbar from '../components/Navbar';
 import Hero from '../components/Hero';
-import ProductCard from '../components/ProductCard';
 import ProductModal from '../components/ProductModal';
 import SwapBagDrawer from '../components/SwapBagDrawer';
 import ProfileModal from '../components/ProfileModal';
@@ -16,29 +15,23 @@ import HowItWorks from '../components/HowItWorks';
 import Footer from '../components/Footer';
 
 export default function Home() {
-  const { items, activeCat, searchQuery, setActiveCat, setSearchQuery, users, login } = useApp();
-  const [selectedNeighborhood, setSelectedNeighborhood] = useState('All');
+  const { items, activeCat, searchQuery, setSelectedItem, users } = useApp();
 
-  const neighborhoods = ['All', 'Brera', 'Navigli', 'Porta Nuova', 'Isola', 'Porta Romana', 'CityLife', 'Tortona'];
+  // Filter articles for the continuous scrolling strip if user filters via Navbar
+  const stripItems = items
+    .filter((item) => {
+      const matchesCategory = activeCat === 'All' || item.category === activeCat;
+      const query = searchQuery.trim().toLowerCase();
+      const matchesQuery =
+        !query ||
+        item.name.toLowerCase().includes(query) ||
+        item.brand.toLowerCase().includes(query) ||
+        item.category.toLowerCase().includes(query);
+      return matchesCategory && matchesQuery;
+    })
+    .slice(0, 14);
 
-  // Filter items dynamically
-  const filteredItems = items.filter((item) => {
-    const matchesCategory = activeCat === 'All' || item.category === activeCat;
-    const matchesNeighborhood =
-      selectedNeighborhood === 'All' ||
-      item.lenderLocation.toLowerCase().includes(selectedNeighborhood.toLowerCase());
-
-    const query = searchQuery.trim().toLowerCase();
-    const matchesQuery =
-      !query ||
-      item.name.toLowerCase().includes(query) ||
-      item.category.toLowerCase().includes(query) ||
-      item.subCategory.toLowerCase().includes(query) ||
-      item.brand.toLowerCase().includes(query) ||
-      item.description.toLowerCase().includes(query);
-
-    return matchesCategory && matchesNeighborhood && matchesQuery;
-  });
+  const scrollingItems = stripItems.length > 0 ? [...stripItems, ...stripItems] : [];
 
   // Highlighted Showcase Curators (Chiara & Matteo - 12 items each)
   const chiaraProfile = users.find((u) => u.id === 'user-chiara') || users[0];
@@ -52,37 +45,79 @@ export default function Home() {
       {/* Top Navbar */}
       <Navbar />
 
-      {/* Hero Section */}
+      {/* 1. Full-Screen Kinetic Typographic Hero + Small Neon Pink "Swap Now" CTA */}
       <Hero />
 
-      {/* Live Exchange Pulse Ticker */}
-      <section className="bg-[#1C1D1B] text-[#FAF8F5] py-3 px-[5%] border-b border-stone-800">
-        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row justify-between items-center gap-3 text-xs">
-          <div className="flex items-center gap-3 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 text-emerald-400 font-bold uppercase tracking-wider text-[10px]">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              Live Exchange Ticker:
-            </span>
-            <span className="text-stone-300 text-[11px]">
-              Max Mara Blazer claimed in Brera (45 CR) · InPost Locker #412 loaded in Isola · Lemaire Coat marked Loved in Porta Nuova
+      {/* 2. Continuous Horizontally Scrolling Articles Tab */}
+      <section
+        id="articles-strip"
+        className="py-10 md:py-12 bg-[#FAF8F5] border-b border-stone-200/80 overflow-hidden"
+      >
+        <div className="max-w-[1440px] mx-auto px-[5%] flex justify-between items-center mb-6">
+          <div className="flex items-center gap-3">
+            <span className="w-2 h-2 rounded-full bg-[#ff2e93] animate-pulse"></span>
+            <span className="text-[11px] uppercase font-bold tracking-[0.22em] text-[var(--deep)]">
+              Curated Pieces in Motion {activeCat !== 'All' ? `· ${activeCat}` : ''}
             </span>
           </div>
-
           <Link
-            href="/inbox"
-            className="text-[10px] uppercase font-bold tracking-widest text-[#E3EDDF] hover:underline transition shrink-0"
+            href="/community"
+            className="text-[11px] uppercase font-bold tracking-wider text-stone-500 hover:text-[var(--fuchsia)] transition"
           >
-            Open Inbox &amp; Stepper →
+            Explore All Wardrobes →
           </Link>
         </div>
+
+        {scrollingItems.length === 0 ? (
+          <div className="text-center py-8 text-xs text-stone-500">
+            No matching pieces in this filter.
+          </div>
+        ) : (
+          <div className="w-full overflow-hidden">
+            <div className="animate-items-scroll gap-4 px-4">
+              {scrollingItems.map((item, idx) => (
+                <button
+                  key={`${item.id}-${idx}`}
+                  type="button"
+                  onClick={() => setSelectedItem(item)}
+                  className="group w-[190px] sm:w-[220px] shrink-0 bg-white rounded-2xl border border-stone-200/80 p-2.5 text-left shadow-xs hover:border-[var(--fuchsia)] transition-all hover:-translate-y-1"
+                >
+                  <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-stone-100 mb-2.5">
+                    <img
+                      src={item.img}
+                      alt={item.name}
+                      loading="lazy"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <span className="absolute bottom-2 left-2 bg-[#1C1D1B]/80 backdrop-blur-xs text-white text-[9px] px-2 py-0.5 rounded-full">
+                      {item.size}
+                    </span>
+                    <span className="absolute top-2 right-2 bg-white/90 text-[var(--fuchsia)] text-[10px] font-bold px-2 py-0.5 rounded-full">
+                      {item.credits} CR
+                    </span>
+                  </div>
+                  <span className="text-[9px] uppercase tracking-wider text-stone-400 font-bold block truncate">
+                    {item.brand}
+                  </span>
+                  <span className="text-xs font-bold text-[var(--deep)] block truncate group-hover:text-[var(--fuchsia)]">
+                    {item.name}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </section>
 
-      {/* Featured Wardrobes of the Week (Chiara & Matteo) */}
-      <section className="py-16 md:py-20 px-[5%] max-w-[1440px] mx-auto border-b border-stone-200/80">
+      {/* 3. Simple Visual/Animated "Why Ancora is Exchange, Not Store" */}
+      <HowItWorks />
+
+      {/* 4. Featured Milanese Closets (Right Above Footer) */}
+      <section className="py-16 md:py-20 px-[5%] max-w-[1440px] mx-auto">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-10">
           <div>
             <span className="text-[10px] uppercase font-bold tracking-[0.2em] text-[var(--fuchsia)] block mb-1">
-              Curated Wardrobes of the Week
+              Milan Collective
             </span>
             <h2 className="font-serif font-medium text-3xl md:text-5xl text-[var(--deep)] tracking-tight">
               Featured Milanese Closets
@@ -92,7 +127,7 @@ export default function Home() {
             href="/community"
             className="text-xs font-bold uppercase tracking-wider text-stone-700 hover:text-[var(--fuchsia)] underline"
           >
-            View all 10 member wardrobes →
+            View all 10 member closets →
           </Link>
         </div>
 
@@ -111,10 +146,7 @@ export default function Home() {
                     {chiaraProfile.name}&apos;s Wardrobe
                   </h3>
                   <p className="text-xs text-stone-500">
-                    {chiaraProfile.location} · {chiaraProfile.swapsCompleted} Swaps · 12 Pieces Listed
-                  </p>
-                  <p className="text-xs text-stone-600 mt-1 italic max-w-sm line-clamp-1">
-                    &ldquo;{chiaraProfile.bio}&rdquo;
+                    {chiaraProfile.location} · 12 Pieces
                   </p>
                 </div>
               </div>
@@ -123,19 +155,23 @@ export default function Home() {
                 href="/closet"
                 className="text-[10px] uppercase font-bold tracking-wider bg-stone-100 hover:bg-stone-200 text-stone-800 px-3 py-1.5 rounded-full transition"
               >
-                Browse Closet →
+                Open Closet →
               </Link>
             </div>
 
-            {/* Chiara's 4 preview pieces */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {chiaraHighlightItems.map((piece) => (
-                <div key={piece.id} className="space-y-1">
+                <button
+                  key={piece.id}
+                  type="button"
+                  onClick={() => setSelectedItem(piece)}
+                  className="text-left space-y-1 group"
+                >
                   <div className="aspect-[3/4] rounded-lg overflow-hidden border border-stone-200 bg-stone-100">
                     <img
                       src={piece.img}
                       alt={piece.name}
-                      className="w-full h-full object-cover hover:scale-105 transition-transform"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                     />
                   </div>
                   <span className="text-[10px] font-bold text-[var(--deep)] block truncate">
@@ -144,7 +180,7 @@ export default function Home() {
                   <span className="text-[10px] font-bold text-[var(--fuchsia)] block">
                     {piece.credits} CR
                   </span>
-                </div>
+                </button>
               ))}
             </div>
           </div>
@@ -163,10 +199,7 @@ export default function Home() {
                     {matteoProfile.name}&apos;s Wardrobe
                   </h3>
                   <p className="text-xs text-stone-500">
-                    {matteoProfile.location} · {matteoProfile.swapsCompleted} Swaps · 12 Pieces Listed
-                  </p>
-                  <p className="text-xs text-stone-600 mt-1 italic max-w-sm line-clamp-1">
-                    &ldquo;{matteoProfile.bio}&rdquo;
+                    {matteoProfile.location} · 12 Pieces
                   </p>
                 </div>
               </div>
@@ -175,19 +208,23 @@ export default function Home() {
                 href="/community"
                 className="text-[10px] uppercase font-bold tracking-wider bg-stone-100 hover:bg-stone-200 text-stone-800 px-3 py-1.5 rounded-full transition"
               >
-                Browse Closet →
+                Open Closet →
               </Link>
             </div>
 
-            {/* Matteo's 4 preview pieces */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {matteoHighlightItems.map((piece) => (
-                <div key={piece.id} className="space-y-1">
+                <button
+                  key={piece.id}
+                  type="button"
+                  onClick={() => setSelectedItem(piece)}
+                  className="text-left space-y-1 group"
+                >
                   <div className="aspect-[3/4] rounded-lg overflow-hidden border border-stone-200 bg-stone-100">
                     <img
                       src={piece.img}
                       alt={piece.name}
-                      className="w-full h-full object-cover hover:scale-105 transition-transform"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                     />
                   </div>
                   <span className="text-[10px] font-bold text-[var(--deep)] block truncate">
@@ -196,110 +233,11 @@ export default function Home() {
                   <span className="text-[10px] font-bold text-[var(--fuchsia)] block">
                     {piece.credits} CR
                   </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* How It Works Section */}
-      <HowItWorks />
-
-      {/* The Curated Exchange Collection */}
-      <section className="py-16 md:py-24 px-[5%] max-w-[1440px] mx-auto" id="rack">
-        {/* Header & Filter Row */}
-        <div className="space-y-6 mb-10">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
-            <div>
-              <span className="text-[10px] uppercase font-bold tracking-[0.2em] text-[var(--fuchsia)] block mb-1">
-                The Curated Rack
-              </span>
-              <h2 className="font-serif font-medium text-3xl md:text-5xl text-[var(--deep)] tracking-tight">
-                Available for Exchange
-              </h2>
-            </div>
-
-            <div className="text-right">
-              <span className="text-xs text-stone-500 font-medium">
-                Showing <strong>{filteredItems.length}</strong> of <strong>{items.length}</strong> pieces in circulation
-              </span>
-            </div>
-          </div>
-
-          {/* Streamlined Filter Bar: Categories & Neighborhoods */}
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pt-4 border-t border-stone-200/80">
-            {/* Category Filter */}
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[10px] uppercase tracking-wider text-stone-400 font-bold mr-1">
-                Category:
-              </span>
-              {['All', 'Women', 'Men', 'Accessories', 'Children', 'Books', 'Household'].map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setActiveCat(cat)}
-                  className={`text-xs px-3 py-1.5 rounded-full transition ${
-                    activeCat === cat
-                      ? 'bg-[var(--deep)] text-white font-bold shadow-xs'
-                      : 'bg-white border border-stone-200 text-stone-700 hover:border-stone-400'
-                  }`}
-                >
-                  {cat === 'Household' ? 'Home & Books' : cat}
-                </button>
-              ))}
-            </div>
-
-            {/* Neighborhood Filter */}
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[10px] uppercase tracking-wider text-stone-400 font-bold mr-1">
-                Neighborhood:
-              </span>
-              {neighborhoods.map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => setSelectedNeighborhood(n)}
-                  className={`text-[11px] px-2.5 py-1 rounded-full transition ${
-                    selectedNeighborhood === n
-                      ? 'bg-[var(--fuchsia)] text-white font-bold'
-                      : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
-                  }`}
-                >
-                  {n}
                 </button>
               ))}
             </div>
           </div>
         </div>
-
-        {/* Product Grid */}
-        {filteredItems.length === 0 ? (
-          <div className="py-24 text-center bg-white rounded-2xl border border-stone-200 my-6 p-8">
-            <h3 className="font-serif text-2xl font-bold text-[var(--deep)] mb-2">
-              No garments match your filters.
-            </h3>
-            <p className="text-xs text-stone-500 max-w-sm mx-auto mb-6">
-              Try selecting &ldquo;All&rdquo; categories or a different Milan neighborhood.
-            </p>
-            <button
-              onClick={() => {
-                setActiveCat('All');
-                setSelectedNeighborhood('All');
-                setSearchQuery('');
-              }}
-              className="bg-[var(--deep)] text-white text-xs font-bold uppercase tracking-wider px-6 py-2.5 rounded-full hover:bg-[var(--fuchsia)] transition"
-            >
-              Reset Filters
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
-            {filteredItems.map((item) => (
-              <ProductCard key={item.id} item={item} />
-            ))}
-          </div>
-        )}
       </section>
 
       {/* Modals & Drawers */}
@@ -310,7 +248,7 @@ export default function Home() {
       <AuthModal />
       <SwapChatModal />
 
-      {/* Footer */}
+      {/* 5. Footer */}
       <Footer />
     </main>
   );

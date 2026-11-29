@@ -29,12 +29,22 @@ export default function Hero() {
         </div>
 
         {/* Quiet Editorial Tagline */}
-        <div className="animate-hero-fade-2 mt-8 md:mt-10 flex items-center gap-4 text-stone-400">
+        <div className="animate-hero-fade-2 mt-7 md:mt-9 flex items-center gap-4 text-stone-400">
           <span className="h-px w-10 bg-stone-300"></span>
           <span className="font-serif italic text-base md:text-lg text-[var(--fuchsia)]">
             Good clothes deserve another story.
           </span>
           <span className="h-px w-10 bg-stone-300"></span>
+        </div>
+
+        {/* Small Neon Glowing Pink CTA Button in the Middle */}
+        <div className="animate-hero-fade-2 mt-8">
+          <a
+            href="#articles-strip"
+            className="inline-flex items-center justify-center rounded-full bg-[#ff2e93] hover:bg-[#ff1485] text-white text-[11px] font-bold uppercase tracking-[0.18em] px-6 py-2.5 shadow-[0_0_22px_rgba(255,46,147,0.55)] hover:shadow-[0_0_34px_rgba(255,46,147,0.85)] transition-all duration-300 hover:-translate-y-0.5"
+          >
+            Swap Now
+          </a>
         </div>
       </div>
 
