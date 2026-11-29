@@ -63,10 +63,10 @@ export default function Home() {
             </span>
           </div>
           <Link
-            href="/community"
+            href="/fits"
             className="text-[11px] uppercase font-bold tracking-wider text-stone-500 hover:text-[var(--fuchsia)] transition"
           >
-            Explore All Wardrobes →
+            Browse All Fits →
           </Link>
         </div>
 
@@ -122,7 +122,7 @@ export default function Home() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-10">
           <div>
             <span className="text-[10px] uppercase font-bold tracking-[0.2em] text-[var(--fuchsia)] block mb-1">
-              Milan Collective
+              Wardrobes
             </span>
             <h2 className="font-serif font-medium text-3xl md:text-5xl text-[var(--deep)] tracking-tight">
               Featured Milanese Closets
