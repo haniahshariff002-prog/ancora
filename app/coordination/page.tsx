@@ -143,7 +143,7 @@ export default function CoordinationPage() {
                   const isInBag = bag.some((b) => b.id === item.id);
                   const isSwapped = item.status === 'swapped';
                   const activeConv = conversations.find(
-                    (c) => c.itemId === item.id && c.claimerId === currentUser.id
+                    (c) => c.itemId === item.id && (currentUser ? c.claimerId === currentUser.id : true)
                   );
 
                   return (

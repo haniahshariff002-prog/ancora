@@ -46,6 +46,8 @@ export default function InboxPage() {
     items
   } = useApp();
 
+  const activeActor = currentUser || users[0];
+
   const [activeFolder, setActiveFolder] = useState<InboxFolder>('active');
   const [keywordQuery, setKeywordQuery] = useState('');
   const [selectedConvId, setSelectedConvId] = useState<string | null>(null);
@@ -56,9 +58,9 @@ export default function InboxPage() {
   // Filter conversations relevant to the current active customer actor
   const actorConversations = useMemo(() => {
     return conversations.filter(
-      (c) => c.claimerId === currentUser.id || c.lenderId === currentUser.id
+      (c) => c.claimerId === activeActor.id || c.lenderId === activeActor.id
     );
-  }, [conversations, currentUser.id]);
+  }, [conversations, activeActor.id]);
 
   // Compute folder counts
   const folderCounts = useMemo(() => {
@@ -140,8 +142,8 @@ export default function InboxPage() {
   };
 
   // Determine role of currently logged in customer in this order
-  const isSwapper = selectedConversation ? currentUser.id === selectedConversation.lenderId : false;
-  const isSwapee = selectedConversation ? currentUser.id === selectedConversation.claimerId : false;
+  const isSwapper = selectedConversation ? activeActor.id === selectedConversation.lenderId : false;
+  const isSwapee = selectedConversation ? activeActor.id === selectedConversation.claimerId : false;
 
   const currentStepIndex = selectedConversation
     ? ORDER_STEPS.findIndex((s) => s.key === selectedConversation.orderStatus)
@@ -178,7 +180,7 @@ export default function InboxPage() {
             </span>
             <div className="flex items-center gap-1.5 flex-wrap">
               {users.filter((u) => u.role !== 'admin').map((u) => {
-                const isSelected = u.id === currentUser.id;
+                const isSelected = u.id === activeActor.id;
                 return (
                   <button
                     key={u.id}
@@ -213,7 +215,7 @@ export default function InboxPage() {
                 Credit Balance
               </span>
               <span className="font-bold text-[var(--deep)] text-sm">
-                {currentUser.credits} CR
+                {activeActor.credits} CR
               </span>
             </div>
             <div className="h-6 w-px bg-[#c8d5c4]"></div>
@@ -251,7 +253,7 @@ export default function InboxPage() {
               </span>
             </div>
             <p className="text-xs text-[var(--ink)] mt-0.5">
-              Review requests, coordinate meetups in Brera &amp; Navigli, manage InPost lockers, and advance swap stages for {currentUser.name}.
+              Review requests, coordinate meetups in Brera &amp; Navigli, manage InPost lockers, and advance swap stages for {activeActor.name}.
             </p>
           </div>
 
@@ -470,9 +472,9 @@ export default function InboxPage() {
                 const isSelected = selectedConversation?.id === conv.id;
                 const lastMessage = conv.messages[conv.messages.length - 1];
                 const otherPartyName =
-                  currentUser.id === conv.lenderId ? conv.claimerName : conv.lenderName;
+                  activeActor.id === conv.lenderId ? conv.claimerName : conv.lenderName;
                 const otherPartyAvatar =
-                  currentUser.id === conv.lenderId
+                  activeActor.id === conv.lenderId
                     ? conv.claimerAvatar ||
                       'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80'
                     : conv.lenderAvatar;
@@ -556,7 +558,7 @@ export default function InboxPage() {
                             {otherPartyName}
                           </h3>
                           <span className="text-[9px] text-[var(--ink)] bg-gray-100 px-1.5 py-0.2 rounded">
-                            {currentUser.id === conv.lenderId ? 'Swapee' : 'Swapper'}
+                            {activeActor.id === conv.lenderId ? 'Swapee' : 'Swapper'}
                           </span>
                         </div>
 
@@ -820,7 +822,7 @@ export default function InboxPage() {
                 <div className="flex-1 p-3 overflow-y-auto space-y-2.5 bg-[#fdfefc]">
                   {selectedConversation.messages.map((msg) => {
                     const isSystem = msg.senderId === 'system';
-                    const isMe = msg.senderId === currentUser.id;
+                    const isMe = msg.senderId === activeActor.id;
 
                     if (isSystem) {
                       return (
@@ -902,7 +904,7 @@ export default function InboxPage() {
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
                     placeholder={`Message ${
-                      currentUser.id === selectedConversation.lenderId
+                      activeActor.id === selectedConversation.lenderId
                         ? selectedConversation.claimerName.split(' ')[0]
                         : selectedConversation.lenderName.split(' ')[0]
                     }...`}

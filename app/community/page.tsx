@@ -150,7 +150,7 @@ export default function CommunityPage() {
             const memberItems = items.filter(
               (i) => i.lenderId === member.id || i.lenderName.toLowerCase() === member.name.toLowerCase()
             );
-            const isCurrent = member.id === currentUser.id;
+            const isCurrent = currentUser ? member.id === currentUser.id : false;
 
             return (
               <div

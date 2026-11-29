@@ -15,6 +15,7 @@ import Footer from '../../components/Footer';
 export default function ChiaraClosetPage() {
   const {
     currentUser,
+    users,
     items,
     setSelectedItem,
     setIsListItemOpen,
@@ -22,11 +23,12 @@ export default function ChiaraClosetPage() {
     adminUpdateItemStatus
   } = useApp();
 
+  const activeUser = currentUser || users[0];
   const [statusFilter, setStatusFilter] = useState<'all' | 'available' | 'swapped'>('all');
 
-  // Filter items belonging to Chiara (or currently active user)
+  // Filter items belonging to active user
   const chiaraItems = items.filter(
-    (item) => item.lenderId === currentUser.id || item.lenderName.toLowerCase().includes('chiara')
+    (item) => item.lenderId === activeUser.id || item.lenderName.toLowerCase().includes('chiara')
   );
 
   const availableItems = chiaraItems.filter((item) => item.status === 'available');
@@ -61,8 +63,8 @@ export default function ChiaraClosetPage() {
             <div className="flex items-center gap-5">
               <div className="relative">
                 <img
-                  src={currentUser.avatar}
-                  alt={currentUser.name}
+                  src={activeUser.avatar}
+                  alt={activeUser.name}
                   className="w-24 h-24 md:w-28 md:h-28 rounded-full object-cover border-4 border-white shadow-xl"
                 />
                 <span className="absolute bottom-1 right-1 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full border border-white shadow">
@@ -73,17 +75,17 @@ export default function ChiaraClosetPage() {
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h1 className="font-serif text-3xl md:text-5xl font-bold tracking-tight text-[var(--fuchsia)]">
-                    {currentUser.name}
+                    {activeUser.name}
                   </h1>
                   <span className="bg-[var(--deep)] text-white text-[10px] tracking-wider font-semibold uppercase px-2.5 py-0.5 rounded-full">
                     Verified Lender
                   </span>
                 </div>
                 <p className="text-xs md:text-sm text-[var(--ink)] mt-1">
-                  {currentUser.handle} · {currentUser.location} · {currentUser.rating} ★ ({currentUser.swapsCompleted} swaps completed)
+                  {activeUser.handle} · {activeUser.location} · {activeUser.rating} ★ ({activeUser.swapsCompleted} swaps completed)
                 </p>
                 <p className="text-xs text-[var(--ink)]/80 mt-2 max-w-lg italic">
-                  &ldquo;{currentUser.bio}&rdquo;
+                  &ldquo;{activeUser.bio}&rdquo;
                 </p>
               </div>
             </div>
@@ -119,7 +121,7 @@ export default function ChiaraClosetPage() {
 
               <div className="text-center px-3">
                 <span className="block font-serif text-2xl md:text-3xl font-bold text-[var(--deep)]">
-                  {currentUser.credits} <span className="text-xs font-sans font-bold">CR</span>
+                  {activeUser.credits} <span className="text-xs font-sans font-bold">CR</span>
                 </span>
                 <span className="text-[10px] uppercase tracking-wider text-[var(--ink)] font-bold">
                   Your Balance

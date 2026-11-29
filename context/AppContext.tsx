@@ -68,8 +68,33 @@ export interface SwapConversation {
   messages: ChatMessage[];
 }
 
+export interface ModerationReport {
+  id: string;
+  reporterId: string;
+  reporterName: string;
+  targetType: 'item' | 'user' | 'order';
+  targetId: string;
+  targetName: string;
+  reason: 'condition_mismatch' | 'non_delivery' | 'counterfeit_suspected' | 'unresponsive_member' | 'pricing_dispute' | 'other';
+  details: string;
+  date: string;
+  status: 'pending' | 'investigating' | 'resolved' | 'dismissed';
+  resolution?: string;
+}
+
+export interface LiveEvent {
+  id: string;
+  type: 'swap_request' | 'status_advance' | 'new_listing' | 'escrow_release' | 'user_joined' | 'flag_raised';
+  title: string;
+  description: string;
+  timestamp: string;
+  actorName: string;
+  neighborhood: string;
+  badge?: string;
+}
+
 interface AppContextType {
-  currentUser: UserProfile;
+  currentUser: UserProfile | null;
   users: UserProfile[];
   items: FashionItem[];
   bag: FashionItem[];
@@ -87,6 +112,9 @@ interface AppContextType {
   isListItemOpen: boolean;
   isAdminOpen: boolean;
   isChatOpen: boolean;
+  isAuthModalOpen: boolean;
+  reports: ModerationReport[];
+  liveEvents: LiveEvent[];
   setActiveCat: (cat: string) => void;
   setSearchQuery: (query: string) => void;
   setSelectedItem: (item: FashionItem | null) => void;
@@ -95,6 +123,7 @@ interface AppContextType {
   setIsListItemOpen: (open: boolean) => void;
   setIsAdminOpen: (open: boolean) => void;
   setIsChatOpen: (open: boolean) => void;
+  setIsAuthModalOpen: (open: boolean) => void;
   setActiveConversation: (conv: SwapConversation | null) => void;
   toggleSaveItem: (itemId: string) => void;
   isItemSaved: (itemId: string) => boolean;
@@ -110,17 +139,26 @@ interface AppContextType {
   checkoutSwap: (address: string) => { success: boolean; message: string; swapOrder?: SwapOrder };
   addNewItem: (item: Omit<FashionItem, 'id' | 'lenderId' | 'lenderName' | 'lenderAvatar' | 'lenderLocation' | 'lenderRating' | 'status'>) => void;
   switchUser: (userId: string) => void;
+  login: (userId: string) => void;
+  logout: () => void;
+  signUp: (data: { name: string; email: string; location: string; initialItem?: { name: string; category: FashionItem['category']; brand: string; size: string; credits: number; img?: string } }) => UserProfile;
+  flagTarget: (report: Omit<ModerationReport, 'id' | 'date' | 'status'>) => void;
+  adminResolveReport: (reportId: string, status: ModerationReport['status'], resolution: string) => void;
+  pushLiveEvent: (event: Omit<LiveEvent, 'id' | 'timestamp'>) => void;
   adminAdjustCredits: (userId: string, amount: number, reason: string) => void;
   adminUpdateItemStatus: (itemId: string, status: 'available' | 'reserved' | 'swapped') => void;
   adminDeleteItem: (itemId: string) => void;
   adminUpdateSwapStatus: (swapId: string, status: SwapOrder['status']) => void;
+  adminToggleUserRole: (userId: string) => void;
+  adminToggleUserStatus: (userId: string) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [users, setUsers] = useState<UserProfile[]>(SEEDED_USERS);
-  const [currentUser, setCurrentUser] = useState<UserProfile>(SEEDED_USERS[0]); // Chiara
+  // Default to null (Guest / First-Time Visitor mode) so user is NOT locked into Chiara
+  const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
   const [items, setItems] = useState<FashionItem[]>(SEEDED_ITEMS);
   const [bag, setBag] = useState<FashionItem[]>([]);
   const [swaps, setSwaps] = useState<SwapOrder[]>([
@@ -135,8 +173,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       userEmail: 'chiara.moretti@studenti.unimi.it',
       deliveryAddress: 'Via Fiori Chiari 12, Brera, Milan',
       trackingNumber: 'INPOST-IT-98231'
+    },
+    {
+      id: 'swap-902',
+      items: [SEEDED_ITEMS[2]],
+      totalCredits: 38,
+      date: '2 days ago',
+      status: 'Approved',
+      userId: 'user-matteo',
+      userName: 'Matteo Rossi',
+      userEmail: 'matteo.rossi@polimi.it',
+      deliveryAddress: 'Locker #412, Garibaldi FS, Milan',
+      trackingNumber: 'INPOST-IT-44912'
     }
   ]);
+
   const [creditHistory, setCreditHistory] = useState<CreditTransaction[]>([
     {
       id: 'tx-1',
@@ -161,11 +212,93 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       description: 'Welcome Style Grant',
       amount: 60,
       type: 'earned'
+    },
+    {
+      id: 'tx-4',
+      userId: 'user-matteo',
+      date: '2026-03-21',
+      description: 'Welcome Style Grant',
+      amount: 60,
+      type: 'earned'
     }
   ]);
+
   const [reviews] = useState<Record<string, UserReview[]>>(SEEDED_REVIEWS);
 
-  // Chat Conversations State - seeded with realistic Milanese fashion exchange threads
+  // Moderation Flags & Reports
+  const [reports, setReports] = useState<ModerationReport[]>([
+    {
+      id: 'rep-1',
+      reporterId: 'user-matteo',
+      reporterName: 'Matteo Rossi',
+      targetType: 'item',
+      targetId: 'w-4',
+      targetName: 'Chunky Cashmere Mockneck',
+      reason: 'condition_mismatch',
+      details: 'Slight fraying along collar hem not mentioned in description. Lender agreed to 5 CR adjustment.',
+      date: 'Today, 11:20',
+      status: 'investigating'
+    },
+    {
+      id: 'rep-2',
+      reporterId: 'user-sofia',
+      reporterName: 'Sofia Vismara',
+      targetType: 'user',
+      targetId: 'user-luca',
+      targetName: 'Luca Bellini',
+      reason: 'unresponsive_member',
+      details: 'No response for 48h regarding Brera locker handoff.',
+      date: 'Yesterday, 16:45',
+      status: 'resolved',
+      resolution: 'Member contacted via SMS, pickup completed successfully.'
+    }
+  ]);
+
+  // Live Activity Events Stream
+  const [liveEvents, setLiveEvents] = useState<LiveEvent[]>([
+    {
+      id: 'ev-1',
+      type: 'swap_request',
+      title: 'Swap Proposed',
+      description: 'Chiara Moretti requested Max Mara Wool Blazer from Matteo Rossi.',
+      timestamp: '4m ago',
+      actorName: 'Chiara Moretti',
+      neighborhood: 'Brera',
+      badge: 'Requested'
+    },
+    {
+      id: 'ev-2',
+      type: 'status_advance',
+      title: 'Dispatched to Locker',
+      description: 'InPost Locker #412 locker loaded for Sofia Vismara.',
+      timestamp: '18m ago',
+      actorName: 'Sofia Vismara',
+      neighborhood: 'Isola',
+      badge: 'Dispatched'
+    },
+    {
+      id: 'ev-3',
+      type: 'escrow_release',
+      title: 'Swap Loved & Escrow Released',
+      description: '45 CR released to Alessandro Conti after try-on confirmation.',
+      timestamp: '32m ago',
+      actorName: 'Alessandro Conti',
+      neighborhood: 'Porta Nuova',
+      badge: 'Loved ♡'
+    },
+    {
+      id: 'ev-4',
+      type: 'new_listing',
+      title: 'New Archival Piece Added',
+      description: 'Elena Lucchese listed Marni Mohair Cardigan (48 CR appraisal).',
+      timestamp: '1h ago',
+      actorName: 'Elena Lucchese',
+      neighborhood: 'Porta Romana',
+      badge: 'New Listing'
+    }
+  ]);
+
+  // Seeded Conversations
   const [conversations, setConversations] = useState<SwapConversation[]>([
     {
       id: 'conv-swap-901',
@@ -271,149 +404,31 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       itemCondition: 'Mint condition',
       itemBrand: 'Sandro Paris',
       lenderId: 'user-alessandro',
-      lenderName: 'Alessandro',
+      lenderName: 'Alessandro Conti',
       lenderAvatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300&auto=format&fit=crop&q=80',
-      lenderLocation: 'Via Felice Casati, Milan',
-      claimerId: 'user-chiara',
-      claimerName: 'Chiara Moretti',
-      claimerAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80',
-      status: 'Declined',
+      lenderLocation: 'Porta Nuova, Milan',
+      claimerId: 'user-matteo',
+      claimerName: 'Matteo Rossi',
+      claimerAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&auto=format&fit=crop&q=80',
+      status: 'Active',
       orderStatus: 'Requested',
       isUnread: true,
       isShortlisted: false,
       isArchived: false,
-      lastUpdated: '06 Nov 2026',
+      lastUpdated: 'Today, 10:15',
       messages: [
         {
           id: 'm-5',
-          senderId: 'user-alessandro',
-          senderName: 'Alessandro',
-          senderAvatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300&auto=format&fit=crop&q=80',
-          timestamp: '06 Nov 2026',
-          text: 'Ancora System: This piece was claimed by another Milan member right before. Our advice? Check other available fits or save it to your wishlist!'
-        }
-      ]
-    },
-    {
-      id: 'conv-swap-904',
-      swapId: 'swap-904',
-      itemId: 'm-6',
-      itemName: 'Vintage Leather Flight Bomber',
-      itemImage: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=800&auto=format&fit=crop&q=80',
-      itemCredits: 65,
-      itemOriginalPrice: 220,
-      itemResalePrice: 110,
-      itemSellerPrice: 80,
-      itemSize: 'L',
-      itemCondition: 'Vintage',
-      itemBrand: 'Avirex Vintage',
-      lenderId: 'user-marco',
-      lenderName: 'Marco Bellini',
-      lenderAvatar: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=300&auto=format&fit=crop&q=80',
-      lenderLocation: 'Via Privata San Martiniano, Milan',
-      claimerId: 'user-chiara',
-      claimerName: 'Chiara Moretti',
-      claimerAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80',
-      status: 'Active',
-      orderStatus: 'Shipped',
-      isUnread: false,
-      isShortlisted: true,
-      isArchived: false,
-      lastUpdated: '05 Nov 2026',
-      messages: [
-        {
-          id: 'm-6',
-          senderId: 'user-marco',
-          senderName: 'Marco Bellini',
-          senderAvatar: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=300&auto=format&fit=crop&q=80',
-          timestamp: '05 Nov 2026',
-          text: 'Good morning! Thank you for your message and interest. The leather is thoroughly conditioned and ready for handoff in Navigli.'
-        }
-      ]
-    },
-    {
-      id: 'conv-swap-905',
-      swapId: 'swap-905',
-      itemId: 'w-5',
-      itemName: 'Double-Breasted Trench Coat',
-      itemImage: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=800&auto=format&fit=crop&q=80',
-      itemCredits: 55,
-      itemOriginalPrice: 190,
-      itemResalePrice: 90,
-      itemSellerPrice: 70,
-      itemSize: 'M',
-      itemCondition: 'Vintage',
-      itemBrand: 'Burberry Archive',
-      lenderId: 'user-chiara',
-      lenderName: 'Chiara Moretti',
-      lenderAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80',
-      lenderLocation: 'Brera, Milan',
-      claimerId: 'user-giulia',
-      claimerName: 'Giulia De Luca',
-      claimerAvatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=300&auto=format&fit=crop&q=80',
-      status: 'Handoff Completed',
-      orderStatus: 'Delivered',
-      isUnread: false,
-      isShortlisted: false,
-      isArchived: false,
-      lastUpdated: '02 Nov 2026',
-      messages: [
-        {
-          id: 'm-7',
-          senderId: 'user-giulia',
-          senderName: 'Giulia De Luca',
-          senderAvatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=300&auto=format&fit=crop&q=80',
-          timestamp: '02 Nov 2026',
-          text: 'The coat is incredible! Fits like a dream. Thank you so much Chiara!'
-        },
-        {
-          id: 'm-8',
-          senderId: 'user-chiara',
-          senderName: 'Chiara Moretti',
-          senderAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80',
-          timestamp: '02 Nov 2026',
-          text: 'So happy it found a wonderful second life with you in Milan! Enjoy!'
-        }
-      ]
-    },
-    {
-      id: 'conv-swap-906',
-      swapId: 'swap-906',
-      itemId: 'w-4',
-      itemName: 'Chunky Cashmere Mockneck',
-      itemImage: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=800&auto=format&fit=crop&q=80',
-      itemCredits: 48,
-      itemOriginalPrice: 160,
-      itemResalePrice: 80,
-      itemSellerPrice: 60,
-      itemSize: 'L',
-      itemCondition: 'Gently loved',
-      itemBrand: 'Loro Piana Vintage',
-      lenderId: 'user-nina',
-      lenderName: 'Nina',
-      lenderAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80',
-      lenderLocation: 'Via Privata San Martiniano, Milan',
-      claimerId: 'user-chiara',
-      claimerName: 'Chiara Moretti',
-      claimerAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80',
-      status: 'Handoff Completed',
-      orderStatus: 'Loved',
-      isUnread: false,
-      isShortlisted: false,
-      isArchived: true,
-      lastUpdated: '01 Nov 2026',
-      messages: [
-        {
-          id: 'm-9',
-          senderId: 'user-nina',
-          senderName: 'Nina',
-          senderAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80',
-          timestamp: '01 Nov 2026',
-          text: 'Good morning Hasnayn, thank you for your message and interest! Unfortunately the piece has already been reserved for another swapper.'
+          senderId: 'user-matteo',
+          senderName: 'Matteo Rossi',
+          senderAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&auto=format&fit=crop&q=80',
+          timestamp: 'Today, 10:15',
+          text: 'Ciao Alessandro! Proposing a swap for the silk slip dress for my partner. Let me know if you are open to meet near Gae Aulenti.'
         }
       ]
     }
   ]);
+
   const [activeConversation, setActiveConversation] = useState<SwapConversation | null>(null);
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
   const [savedItemIds, setSavedItemIds] = useState<string[]>(['w-2', 'm-1', 'a-1']);
@@ -425,6 +440,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [isProfileOpen, setIsProfileOpen] = useState<boolean>(false);
   const [isListItemOpen, setIsListItemOpen] = useState<boolean>(false);
   const [isAdminOpen, setIsAdminOpen] = useState<boolean>(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
 
   // Load state from localStorage on browser mount
   useEffect(() => {
@@ -436,7 +452,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (savedUsers) {
         const parsedUsers = JSON.parse(savedUsers);
         setUsers(parsedUsers);
-        setCurrentUser(parsedUsers[0]);
+      }
+
+      const activeUserId = localStorage.getItem('ancora_active_user');
+      if (activeUserId) {
+        const found = (savedUsers ? JSON.parse(savedUsers) : SEEDED_USERS).find(
+          (u: UserProfile) => u.id === activeUserId
+        );
+        if (found) setCurrentUser(found);
       }
 
       const savedBag = localStorage.getItem('ancora_bag');
@@ -453,6 +476,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       const savedLikes = localStorage.getItem('ancora_saved');
       if (savedLikes) setSavedItemIds(JSON.parse(savedLikes));
+
+      const savedReports = localStorage.getItem('ancora_reports');
+      if (savedReports) setReports(JSON.parse(savedReports));
+
+      const savedEvents = localStorage.getItem('ancora_events');
+      if (savedEvents) setLiveEvents(JSON.parse(savedEvents));
     } catch (e) {
       console.warn('LocalStorage unavailable or empty');
     }
@@ -465,7 +494,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     newSwaps = swaps,
     newHistory = creditHistory,
     newConvs = conversations,
-    newSaved = savedItemIds
+    newSaved = savedItemIds,
+    newReports = reports,
+    newEvents = liveEvents
   ) => {
     if (typeof window === 'undefined') return;
     try {
@@ -476,9 +507,203 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem('ancora_history', JSON.stringify(newHistory));
       localStorage.setItem('ancora_conversations', JSON.stringify(newConvs));
       localStorage.setItem('ancora_saved', JSON.stringify(newSaved));
+      localStorage.setItem('ancora_reports', JSON.stringify(newReports));
+      localStorage.setItem('ancora_events', JSON.stringify(newEvents));
     } catch (e) {
       // Ignore
     }
+  };
+
+  const login = (userId: string) => {
+    const target = users.find((u) => u.id === userId);
+    if (target) {
+      setCurrentUser(target);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('ancora_active_user', target.id);
+      }
+    }
+  };
+
+  const logout = () => {
+    setCurrentUser(null);
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('ancora_active_user');
+    }
+  };
+
+  const switchUser = (userId: string) => {
+    login(userId);
+  };
+
+  const signUp = ({
+    name,
+    email,
+    location,
+    initialItem
+  }: {
+    name: string;
+    email: string;
+    location: string;
+    initialItem?: {
+      name: string;
+      category: FashionItem['category'];
+      brand: string;
+      size: string;
+      credits: number;
+      img?: string;
+    };
+  }): UserProfile => {
+    const handle = `@${name.toLowerCase().replace(/[^a-z0-9]/g, '_')}`;
+    const initialCredits = initialItem ? 60 + initialItem.credits : 60; // 60 welcome grant + piece appraisal
+    const newUserId = `user-${Date.now()}`;
+
+    const newUser: UserProfile = {
+      id: newUserId,
+      name,
+      handle,
+      email,
+      role: 'member',
+      credits: initialCredits,
+      location: location || 'Brera, Milan',
+      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80',
+      bio: `New Milanese swapper based in ${location || 'Milan'}. Circular wardrobe enthusiast.`,
+      rating: 5.0,
+      swapsCompleted: 0,
+      joinedDate: 'Just now',
+      isVerified: true,
+      status: 'active'
+    };
+
+    let updatedItems = items;
+    if (initialItem) {
+      const newItem: FashionItem = {
+        id: `item-${Date.now()}`,
+        name: initialItem.name,
+        category: initialItem.category,
+        subCategory: 'Curated Piece',
+        description: `Offered for circular exchange by ${name}.`,
+        credits: initialItem.credits,
+        size: initialItem.size || 'M',
+        brand: initialItem.brand || 'Milan Wardrobe',
+        condition: 'Like new',
+        img:
+          initialItem.img ||
+          'https://images.unsplash.com/photo-1485968579580-b6d095142e6e?w=800&auto=format&fit=crop&q=80',
+        lenderId: newUserId,
+        lenderName: name,
+        lenderAvatar: newUser.avatar,
+        lenderLocation: newUser.location,
+        lenderRating: 5.0,
+        status: 'available',
+        originalPrice: Math.round(initialItem.credits * 3.2),
+        resaleValue: Math.round(initialItem.credits * 1.6)
+      };
+      updatedItems = [newItem, ...items];
+      setItems(updatedItems);
+    }
+
+    const updatedUsers = [newUser, ...users];
+    setUsers(updatedUsers);
+    setCurrentUser(newUser);
+
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('ancora_active_user', newUserId);
+    }
+
+    const grantTx: CreditTransaction = {
+      id: `tx-welcome-${Date.now()}`,
+      userId: newUserId,
+      date: new Date().toISOString().split('T')[0],
+      description: initialItem
+        ? `Welcome Grant (+60 CR) + Appraisal for ${initialItem.name} (+${initialItem.credits} CR)`
+        : 'Welcome Style Grant',
+      amount: initialCredits,
+      type: 'earned'
+    };
+    const updatedHistory = [grantTx, ...creditHistory];
+    setCreditHistory(updatedHistory);
+
+    pushLiveEvent({
+      type: 'user_joined',
+      title: 'New Member Joined',
+      description: `${name} joined Ancora from ${location || 'Milan'} (+${initialCredits} CR credited).`,
+      actorName: name,
+      neighborhood: location || 'Milan',
+      badge: 'Welcome'
+    });
+
+    persistState(updatedItems, updatedUsers, bag, swaps, updatedHistory, conversations, savedItemIds, reports);
+    return newUser;
+  };
+
+  const pushLiveEvent = (eventData: Omit<LiveEvent, 'id' | 'timestamp'>) => {
+    const newEvent: LiveEvent = {
+      ...eventData,
+      id: `ev-${Date.now()}`,
+      timestamp: 'Just now'
+    };
+    const updated = [newEvent, ...liveEvents.slice(0, 19)];
+    setLiveEvents(updated);
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('ancora_events', JSON.stringify(updated));
+      } catch (e) {}
+    }
+  };
+
+  const flagTarget = (reportData: Omit<ModerationReport, 'id' | 'date' | 'status'>) => {
+    const newReport: ModerationReport = {
+      ...reportData,
+      id: `rep-${Date.now()}`,
+      date: 'Just now',
+      status: 'pending'
+    };
+    const updated = [newReport, ...reports];
+    setReports(updated);
+    persistState(items, users, bag, swaps, creditHistory, conversations, savedItemIds, updated);
+    pushLiveEvent({
+      type: 'flag_raised',
+      title: 'Report Flagged for Audit',
+      description: `${reportData.reporterName} flagged ${reportData.targetName} (${reportData.reason}).`,
+      actorName: reportData.reporterName,
+      neighborhood: 'Platform Safe-House',
+      badge: 'Audit Alert'
+    });
+  };
+
+  const adminResolveReport = (reportId: string, status: ModerationReport['status'], resolution: string) => {
+    const updated = reports.map((r) =>
+      r.id === reportId ? { ...r, status, resolution } : r
+    );
+    setReports(updated);
+    persistState(items, users, bag, swaps, creditHistory, conversations, savedItemIds, updated);
+  };
+
+  const adminToggleUserRole = (userId: string) => {
+    const updated = users.map((u) => {
+      if (u.id === userId) {
+        const nextRole: 'member' | 'admin' = u.role === 'admin' ? 'member' : 'admin';
+        return { ...u, role: nextRole };
+      }
+      return u;
+    });
+    setUsers(updated);
+    if (currentUser?.id === userId) {
+      setCurrentUser((prev) => (prev ? { ...prev, role: prev.role === 'admin' ? 'member' : 'admin' } : null));
+    }
+    persistState(items, updated, bag, swaps, creditHistory, conversations, savedItemIds, reports);
+  };
+
+  const adminToggleUserStatus = (userId: string) => {
+    const updated = users.map((u) => {
+      if (u.id === userId) {
+        const nextStatus: 'active' | 'suspended' = u.status === 'suspended' ? 'active' : 'suspended';
+        return { ...u, status: nextStatus };
+      }
+      return u;
+    });
+    setUsers(updated);
+    persistState(items, updated, bag, swaps, creditHistory, conversations, savedItemIds, reports);
   };
 
   const toggleSaveItem = (itemId: string) => {
@@ -491,18 +716,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const isItemSaved = (itemId: string) => savedItemIds.includes(itemId);
 
-  const switchUser = (userId: string) => {
-    const target = users.find((u) => u.id === userId);
-    if (target) {
-      setCurrentUser(target);
-    }
-  };
-
-  // Open or initialize a swap chat thread
   const openChatForSwap = (item: FashionItem, swapId?: string) => {
-    // Find existing conversation for this item or lender
+    const actorId = currentUser ? currentUser.id : 'guest-visitor';
+    const actorName = currentUser ? currentUser.name : 'Visiting Guest';
+
     let existing = conversations.find(
-      (c) => (c.itemId === item.id || (swapId && c.swapId === swapId)) && c.claimerId === currentUser.id
+      (c) => (c.itemId === item.id || (swapId && c.swapId === swapId)) && c.claimerId === actorId
     );
 
     if (!existing) {
@@ -517,8 +736,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         lenderName: item.lenderName,
         lenderAvatar: item.lenderAvatar,
         lenderLocation: item.lenderLocation,
-        claimerId: currentUser.id,
-        claimerName: currentUser.name,
+        claimerId: actorId,
+        claimerName: actorName,
         status: 'Coordinating Meetup',
         orderStatus: 'Requested',
         messages: [
@@ -528,130 +747,98 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             senderName: item.lenderName,
             senderAvatar: item.lenderAvatar,
             timestamp: 'Just now',
-            text: `Ciao ${currentUser.name.split(' ')[0]}! Thanks for connecting about ${item.name}. Would you like to arrange an in-person meetup in Milan or shall I send it via InPost courier?`
+            text: `Ciao! Delighted to coordinate this swap with you for ${item.name}. Would you prefer an in-person handoff in ${item.lenderLocation} or an InPost locker drop?`
           }
         ]
       };
       const updatedConvs = [existing, ...conversations];
       setConversations(updatedConvs);
+      setActiveConversation(existing);
+      setIsChatOpen(true);
       persistState(items, users, bag, swaps, creditHistory, updatedConvs);
+    } else {
+      setActiveConversation(existing);
+      setIsChatOpen(true);
     }
-
-    setActiveConversation(existing);
-    setIsChatOpen(true);
   };
 
-  // Send a chat message with simulated lender replies
   const sendChatMessage = (conversationId: string, text: string) => {
     if (!text.trim()) return;
 
-    const newMessage: ChatMessage = {
+    const senderId = currentUser ? currentUser.id : 'guest-visitor';
+    const senderName = currentUser ? currentUser.name : 'Visiting Guest';
+    const senderAvatar = currentUser
+      ? currentUser.avatar
+      : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
+
+    const newMsg: ChatMessage = {
       id: `msg-${Date.now()}`,
-      senderId: currentUser.id,
-      senderName: currentUser.name,
-      senderAvatar: currentUser.avatar,
+      senderId,
+      senderName,
+      senderAvatar,
       timestamp: 'Just now',
-      text: text.trim()
+      text
     };
 
-    const targetConv = conversations.find((c) => c.id === conversationId);
-    if (!targetConv) return;
-
-    const updatedConv: SwapConversation = {
-      ...targetConv,
-      messages: [...targetConv.messages, newMessage]
-    };
-
-    const updatedConvs = conversations.map((c) => (c.id === conversationId ? updatedConv : c));
-    setConversations(updatedConvs);
-    setActiveConversation(updatedConv);
-    persistState(items, users, bag, swaps, creditHistory, updatedConvs);
-
-    // Simulated responsive reply from the lender
-    const otherParticipantId =
-      currentUser.id === targetConv.lenderId ? targetConv.claimerId : targetConv.lenderId;
-    const otherParticipantName =
-      currentUser.id === targetConv.lenderId ? targetConv.claimerName : targetConv.lenderName;
-    const otherParticipantAvatar =
-      currentUser.id === targetConv.lenderId
-        ? 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80'
-        : targetConv.lenderAvatar;
-
-    setTimeout(() => {
-      let replyText = 'Perfetto! That works great for me. See you there!';
-      const tLower = text.toLowerCase();
-      if (tLower.includes('meet') || tLower.includes('brera') || tLower.includes('navigli') || tLower.includes('garibaldi')) {
-        replyText = `Sounds good! Let's meet there. I'll have the piece freshly packed and sanitized. Text me when you're nearby! ✨`;
-      } else if (tLower.includes('courier') || tLower.includes('inpost') || tLower.includes('ship')) {
-        replyText = `Great! I will drop it off at the InPost locker today and send you the tracking code here. 📦`;
-      } else if (tLower.includes('fit') || tLower.includes('size')) {
-        replyText = `The fit is true to size with a relaxed contemporary drape. You're going to love it!`;
+    const updatedConvs = conversations.map((c) => {
+      if (c.id === conversationId) {
+        return {
+          ...c,
+          messages: [...c.messages, newMsg],
+          lastUpdated: 'Just now'
+        };
       }
+      return c;
+    });
 
-      const autoReply: ChatMessage = {
-        id: `msg-reply-${Date.now()}`,
-        senderId: otherParticipantId,
-        senderName: otherParticipantName,
-        senderAvatar: otherParticipantAvatar,
-        timestamp: 'Just now',
-        text: replyText
-      };
-
-      setConversations((prev) => {
-        const latestConvs = prev.map((c) =>
-          c.id === conversationId ? { ...c, messages: [...c.messages, autoReply] } : c
-        );
-        persistState(items, users, bag, swaps, creditHistory, latestConvs);
-        return latestConvs;
+    setConversations(updatedConvs);
+    if (activeConversation?.id === conversationId) {
+      setActiveConversation({
+        ...activeConversation,
+        messages: [...activeConversation.messages, newMsg]
       });
+    }
 
-      setActiveConversation((prev) =>
-        prev && prev.id === conversationId ? { ...prev, messages: [...prev.messages, autoReply] } : prev
-      );
-    }, 900);
+    persistState(items, users, bag, swaps, creditHistory, updatedConvs);
   };
 
-  const addToBag = (item: FashionItem): { success: boolean; message: string } => {
-    if (bag.some((i) => i.id === item.id)) {
+  const addToBag = (item: FashionItem) => {
+    if (bag.some((b) => b.id === item.id)) {
       return { success: false, message: 'This piece is already in your swap bag.' };
-    }
-    if (item.lenderId === currentUser.id) {
-      return { success: false, message: 'You cannot swap your own listed pieces.' };
     }
     const updatedBag = [...bag, item];
     setBag(updatedBag);
-    persistState(items, users, updatedBag);
-    return { success: true, message: `Added "${item.name}" to your swap bag!` };
+    persistState(items, users, updatedBag, swaps, creditHistory, conversations);
+    return { success: true, message: `"${item.name}" added to your swap bag!` };
   };
 
   const removeFromBag = (itemId: string) => {
-    const updatedBag = bag.filter((i) => i.id !== itemId);
+    const updatedBag = bag.filter((item) => item.id !== itemId);
     setBag(updatedBag);
-    persistState(items, users, updatedBag);
+    persistState(items, users, updatedBag, swaps, creditHistory, conversations);
   };
 
   const clearBag = () => {
     setBag([]);
-    persistState(items, users, []);
+    persistState(items, users, [], swaps, creditHistory, conversations);
   };
 
-  const checkoutSwap = (address: string): { success: boolean; message: string; swapOrder?: SwapOrder } => {
+  const checkoutSwap = (address: string) => {
+    if (!currentUser) {
+      return { success: false, message: 'Please create an account or sign in to complete your swap.' };
+    }
+
     const totalCredits = bag.reduce((sum, item) => sum + item.credits, 0);
     if (currentUser.credits < totalCredits) {
       return {
         success: false,
-        message: `Insufficient credits! You need ${totalCredits} cr, but have ${currentUser.credits} cr. List some unworn pieces to earn credits!`
+        message: `Insufficient credits. You need ${totalCredits} credits, but currently have ${currentUser.credits}. Upload a piece to earn credits!`
       };
     }
 
-    // Deduct credits from current user
-    const updatedUser = { ...currentUser, credits: currentUser.credits - totalCredits };
-    const updatedUsers = users.map((u) => (u.id === updatedUser.id ? updatedUser : u));
-    setCurrentUser(updatedUser);
-
-    // Create swap order
+    const newSwapId = `swap-${Date.now().toString().slice(-4)}`;
     const newSwap: SwapOrder = {
-      id: `swap-${Date.now().toString().slice(-4)}`,
+      id: newSwapId,
       items: [...bag],
       totalCredits,
       date: 'Just now',
@@ -659,45 +846,59 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       userId: currentUser.id,
       userName: currentUser.name,
       userEmail: currentUser.email,
-      deliveryAddress: address || 'Brera Student Hub, Milan'
+      deliveryAddress: address || currentUser.location,
+      trackingNumber: `ANCORA-P2P-${Math.floor(10000 + Math.random() * 90000)}`
     };
+
     const updatedSwaps = [newSwap, ...swaps];
     setSwaps(updatedSwaps);
 
-    // Auto-create chat channels with the lenders of claimed items
+    const updatedUser: UserProfile = {
+      ...currentUser,
+      credits: currentUser.credits - totalCredits
+    };
+    const updatedUsers = users.map((u) => (u.id === updatedUser.id ? updatedUser : u));
+    setCurrentUser(updatedUser);
+
     let newConvs = [...conversations];
-    bag.forEach((claimedItem) => {
+    bag.forEach((item) => {
       const conv: SwapConversation = {
-        id: `conv-order-${newSwap.id}-${claimedItem.id}`,
+        id: `conv-${Date.now()}-${item.id}`,
         swapId: newSwap.id,
-        itemId: claimedItem.id,
-        itemName: claimedItem.name,
-        itemImage: claimedItem.img,
-        itemCredits: claimedItem.credits,
-        lenderId: claimedItem.lenderId,
-        lenderName: claimedItem.lenderName,
-        lenderAvatar: claimedItem.lenderAvatar,
-        lenderLocation: claimedItem.lenderLocation,
+        itemId: item.id,
+        itemName: item.name,
+        itemImage: item.img,
+        itemCredits: item.credits,
+        itemSize: item.size,
+        itemCondition: item.condition,
+        itemBrand: item.brand,
+        lenderId: item.lenderId,
+        lenderName: item.lenderName,
+        lenderAvatar: item.lenderAvatar,
+        lenderLocation: item.lenderLocation,
         claimerId: currentUser.id,
         claimerName: currentUser.name,
+        claimerAvatar: currentUser.avatar,
         status: 'Coordinating Meetup',
         orderStatus: 'Requested',
+        isUnread: true,
+        isShortlisted: true,
+        lastUpdated: 'Just now',
         messages: [
           {
-            id: `msg-${Date.now()}-initial`,
-            senderId: currentUser.id,
-            senderName: currentUser.name,
-            senderAvatar: currentUser.avatar,
+            id: `msg-sys-${Date.now()}-${item.id}`,
+            senderId: 'system',
+            senderName: 'Ancora Exchange',
+            senderAvatar: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=300&auto=format&fit=crop&q=80',
             timestamp: 'Just now',
-            text: `Ciao ${claimedItem.lenderName.split(' ')[0]}! I just claimed your "${claimedItem.name}" on Ancora. Where shall we meet in Milan or do you prefer courier delivery?`
+            text: `🎉 Swap Order ${newSwap.id} Initiated! Escrowed ${item.credits} CR for "${item.name}". Swapper ${item.lenderName} will review and approve within 24 hours.`
           }
         ]
       };
-      newConvs = [conv, ...newConvs];
+      newConvs.unshift(conv);
     });
     setConversations(newConvs);
 
-    // Record credit transactions
     const newTxs: CreditTransaction[] = bag.map((item) => ({
       id: `tx-${Date.now()}-${item.id}`,
       userId: currentUser.id,
@@ -709,19 +910,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const updatedHistory = [...newTxs, ...creditHistory];
     setCreditHistory(updatedHistory);
 
-    // Mark items as reserved/swapped
     const bagIds = bag.map((b) => b.id);
     const updatedItems: FashionItem[] = items.map((item) =>
-      bagIds.includes(item.id) ? { ...item, status: 'swapped' as const } : item
+      bagIds.includes(item.id) ? { ...item, status: 'reserved' as const } : item
     );
     setItems(updatedItems);
+
+    pushLiveEvent({
+      type: 'swap_request',
+      title: 'Swap Proposed',
+      description: `${currentUser.name} requested ${bag.length} piece(s) (${totalCredits} CR total).`,
+      actorName: currentUser.name,
+      neighborhood: currentUser.location,
+      badge: 'Order Placed'
+    });
 
     setBag([]);
     persistState(updatedItems, updatedUsers, [], updatedSwaps, updatedHistory, newConvs);
 
     return {
       success: true,
-      message: `Swap confirmed! ${totalCredits} credits used. Meetup chat channel opened with lender.`,
+      message: `Swap confirmed! ${totalCredits} credits escrowed. Coordinate delivery in your Inbox.`,
       swapOrder: newSwap
     };
   };
@@ -729,14 +938,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const addNewItem = (
     itemData: Omit<FashionItem, 'id' | 'lenderId' | 'lenderName' | 'lenderAvatar' | 'lenderLocation' | 'lenderRating' | 'status'>
   ) => {
+    const actor = currentUser || users[0];
     const newItem: FashionItem = {
       ...itemData,
       id: `item-${Date.now()}`,
-      lenderId: currentUser.id,
-      lenderName: currentUser.name,
-      lenderAvatar: currentUser.avatar,
-      lenderLocation: currentUser.location,
-      lenderRating: currentUser.rating,
+      lenderId: actor.id,
+      lenderName: actor.name,
+      lenderAvatar: actor.avatar,
+      lenderLocation: actor.location,
+      lenderRating: actor.rating,
       status: 'available'
     };
 
@@ -745,16 +955,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     const bonusCredits = 10;
     const updatedUser = {
-      ...currentUser,
-      credits: currentUser.credits + bonusCredits,
-      swapsCompleted: currentUser.swapsCompleted + 1
+      ...actor,
+      credits: actor.credits + bonusCredits,
+      swapsCompleted: actor.swapsCompleted + 1
     };
     const updatedUsers = users.map((u) => (u.id === updatedUser.id ? updatedUser : u));
-    setCurrentUser(updatedUser);
+    if (currentUser && currentUser.id === updatedUser.id) {
+      setCurrentUser(updatedUser);
+    }
+    setUsers(updatedUsers);
 
     const bonusTx: CreditTransaction = {
       id: `tx-${Date.now()}`,
-      userId: currentUser.id,
+      userId: actor.id,
       date: new Date().toISOString().split('T')[0],
       description: `Listing Bonus: ${itemData.name}`,
       amount: bonusCredits,
@@ -763,10 +976,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const updatedHistory = [bonusTx, ...creditHistory];
     setCreditHistory(updatedHistory);
 
+    pushLiveEvent({
+      type: 'new_listing',
+      title: 'New Piece Listed',
+      description: `${actor.name} listed ${itemData.name} for ${itemData.credits} CR in ${actor.location}.`,
+      actorName: actor.name,
+      neighborhood: actor.location,
+      badge: 'Available'
+    });
+
     persistState(updatedItems, updatedUsers, bag, swaps, updatedHistory, conversations);
   };
 
-  // Admin Actions
   const adminAdjustCredits = (userId: string, amount: number, reason: string) => {
     const updatedUsers = users.map((u) => {
       if (u.id === userId) {
@@ -775,8 +996,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       return u;
     });
     setUsers(updatedUsers);
-    if (currentUser.id === userId) {
-      setCurrentUser((prev) => ({ ...prev, credits: Math.max(0, prev.credits + amount) }));
+    if (currentUser?.id === userId) {
+      setCurrentUser((prev) => (prev ? { ...prev, credits: Math.max(0, prev.credits + amount) } : null));
     }
 
     const tx: CreditTransaction = {
@@ -883,7 +1104,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setActiveConversation(updatedConv);
     }
 
-    // If Loved, reward lender with credits
     if (nextStatus === 'Loved') {
       const lender = users.find((u) => u.id === targetConv.lenderId);
       if (lender) {
@@ -893,11 +1113,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             : u
         );
         setUsers(updatedUsers);
-        if (currentUser.id === targetConv.lenderId) {
+        if (currentUser?.id === targetConv.lenderId) {
           setCurrentUser({ ...currentUser, credits: currentUser.credits + targetConv.itemCredits });
         }
       }
     }
+
+    pushLiveEvent({
+      type: 'status_advance',
+      title: `Swap Order Advanced: ${nextStatus}`,
+      description: `Order for "${targetConv.itemName}" transitioned to ${nextStatus}.`,
+      actorName: targetConv.lenderName,
+      neighborhood: targetConv.lenderLocation,
+      badge: nextStatus
+    });
 
     persistState(items, users, bag, swaps, creditHistory, updatedConvs);
   };
@@ -929,6 +1158,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         isListItemOpen,
         isAdminOpen,
         isChatOpen,
+        isAuthModalOpen,
+        reports,
+        liveEvents,
         setActiveCat,
         setSearchQuery,
         setSelectedItem,
@@ -937,6 +1169,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setIsListItemOpen,
         setIsAdminOpen,
         setIsChatOpen,
+        setIsAuthModalOpen,
         setActiveConversation,
         toggleSaveItem,
         isItemSaved,
@@ -952,10 +1185,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         checkoutSwap,
         addNewItem,
         switchUser,
+        login,
+        logout,
+        signUp,
+        flagTarget,
+        adminResolveReport,
+        pushLiveEvent,
         adminAdjustCredits,
         adminUpdateItemStatus,
         adminDeleteItem,
-        adminUpdateSwapStatus
+        adminUpdateSwapStatus,
+        adminToggleUserRole,
+        adminToggleUserStatus
       }}
     >
       {children}

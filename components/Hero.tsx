@@ -1,83 +1,114 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { useApp } from '../context/AppContext';
 
 export default function Hero() {
-  const { setIsListItemOpen } = useApp();
+  const { setIsListItemOpen, setIsAuthModalOpen, currentUser } = useApp();
 
   return (
-    <section className="relative overflow-hidden bg-[radial-gradient(ellipse_at_0%_40%,#f5e9e9_0%,transparent_23%),radial-gradient(ellipse_at_100%_55%,#f5e9e9_0%,transparent_22%),var(--sage)] py-12 md:py-20 px-[5%]">
-      <div className="max-w-[1320px] mx-auto grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-8 md:gap-12 items-center">
-        {/* Left Column Text */}
-        <div>
-          <div className="uppercase tracking-[0.25em] text-[11px] font-bold text-[var(--fuchsia)]">
-            Milan-born style exchange · live beta
+    <section className="relative overflow-hidden bg-[#FAF8F5] pt-12 md:pt-20 pb-16 md:pb-24 px-[5%] border-b border-stone-200/80">
+      <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+        {/* Left Column Text (7 cols) */}
+        <div className="lg:col-span-7 space-y-6 md:space-y-8">
+          <div className="inline-flex items-center gap-2 bg-[#E2EBD9] text-[var(--deep)] px-3.5 py-1.5 rounded-full text-[10px] md:text-[11px] font-bold tracking-[0.16em] uppercase">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--fuchsia)]"></span>
+            <span>Milan&apos;s Peer-to-Peer Wardrobe Exchange</span>
           </div>
 
-          <h1 className="font-serif font-bold tracking-[-0.045em] leading-[0.91] text-[clamp(65px,9.5vw,140px)] my-5 md:my-7 text-[var(--fuchsia)]">
-            Wear. Swap.<br />
-            <em className="font-medium italic">Repeat.</em>
+          <h1 className="font-serif font-medium tracking-[-0.04em] leading-[0.93] text-[clamp(44px,7.5vw,104px)] text-[var(--deep)]">
+            Your closet has currency.<br />
+            <em className="font-serif italic font-normal text-[var(--fuchsia)]">Exchange it.</em>
           </h1>
 
-          <p className="max-w-[420px] text-sm md:text-base leading-[1.75] text-[var(--ink)] font-normal">
-            Exchange unworn pieces for credits, and refresh your wardrobe with verified fits across Milan—without spending a single euro.
+          <p className="max-w-[540px] text-sm md:text-base leading-[1.8] text-stone-600 font-normal">
+            Ancora is a closed-loop fashion collective across Milan. Trade archival, designer, and contemporary garments with verified members in Brera, Navigli, and Isola—without spending a single euro.
           </p>
 
-          <div className="mt-8">
+          {/* Action CTAs */}
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <a
+              href="#rack"
+              className="inline-flex items-center justify-center bg-[var(--deep)] text-white hover:bg-[var(--fuchsia)] rounded-full px-7 py-3.5 text-xs font-bold tracking-[0.12em] uppercase transition shadow-sm"
+            >
+              Explore the Exchange Rack ↓
+            </a>
+
             <button
               onClick={() => setIsListItemOpen(true)}
-              className="inline-flex items-center justify-center bg-[var(--fuchsia)] text-white border border-[var(--fuchsia)] rounded-full px-8 py-4 text-xs font-bold tracking-[0.12em] uppercase transition hover:bg-[var(--deep)] hover:-translate-y-0.5 shadow-md"
+              className="inline-flex items-center justify-center bg-white text-[var(--deep)] border border-stone-300 hover:border-[var(--fuchsia)] hover:text-[var(--fuchsia)] rounded-full px-7 py-3.5 text-xs font-bold tracking-[0.12em] uppercase transition"
             >
-              Swap fits now
+              + Offer a Piece (+Valuation)
             </button>
+
+            {!currentUser && (
+              <button
+                onClick={() => setIsAuthModalOpen(true)}
+                className="text-xs text-stone-500 hover:text-[var(--deep)] underline font-medium ml-2 tracking-wide"
+              >
+                Or sign in with demo accounts →
+              </button>
+            )}
           </div>
 
-          {/* Social Proof metrics */}
-          <div className="flex items-center gap-6 mt-8 pt-6 border-t border-[#c8d5c4]/60 text-xs">
+          {/* Trust Metrics Bar */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-stone-200/80 text-xs">
             <div>
-              <span className="block font-serif text-2xl font-bold text-[var(--deep)]">100+</span>
-              <span className="text-[10px] uppercase tracking-wider text-[var(--ink)]">Curated fits</span>
+              <span className="block font-serif text-2xl font-bold text-[var(--deep)]">105</span>
+              <span className="text-[10px] uppercase tracking-wider text-stone-500">Verified Pieces</span>
             </div>
-            <div className="h-8 w-px bg-[#c8d5c4]"></div>
             <div>
-              <span className="block font-serif text-2xl font-bold text-[var(--deep)]">€0</span>
-              <span className="text-[10px] uppercase tracking-wider text-[var(--ink)]">Cash required</span>
+              <span className="block font-serif text-2xl font-bold text-[var(--deep)]">10</span>
+              <span className="text-[10px] uppercase tracking-wider text-stone-500">Milan Quarters</span>
             </div>
-            <div className="h-8 w-px bg-[#c8d5c4]"></div>
             <div>
-              <span className="block font-serif text-2xl font-bold text-[var(--deep)]">4.9 ★</span>
-              <span className="text-[10px] uppercase tracking-wider text-[var(--ink)]">Milan community</span>
+              <span className="block font-serif text-2xl font-bold text-emerald-700">€0</span>
+              <span className="text-[10px] uppercase tracking-wider text-stone-500">Cash Required</span>
+            </div>
+            <div>
+              <span className="block font-serif text-2xl font-bold text-[var(--fuchsia)]">1:1</span>
+              <span className="text-[10px] uppercase tracking-wider text-stone-500">Credit Parity</span>
             </div>
           </div>
         </div>
 
-        {/* Right Column Arched Editorial Imagery */}
-        <div>
+        {/* Right Column Editorial Visuals (5 cols) */}
+        <div className="lg:col-span-5 relative">
           <div className="grid grid-cols-2 gap-3.5 items-center">
-            <div className="relative">
-              <img
-                src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=900&auto=format&fit=crop&q=85"
-                alt="Milan street style model"
-                className="w-full h-[320px] md:h-[500px] object-cover rounded-[140px_140px_12px_12px] md:rounded-[180px_180px_12px_12px] shadow-md"
-              />
-              <span className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm text-[10px] tracking-wider uppercase px-2.5 py-1 rounded-full text-[var(--deep)] font-bold">
-                Via Brera
-              </span>
+            <div className="relative space-y-2">
+              <div className="overflow-hidden rounded-2xl border border-stone-200 shadow-lg aspect-[3/4] bg-stone-100">
+                <img
+                  src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=900&auto=format&fit=crop&q=85"
+                  alt="Milanese fashion member wearing archival tailoring"
+                  className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+                />
+              </div>
+              <div className="bg-white/90 backdrop-blur-sm p-2.5 rounded-xl border border-stone-200 text-left">
+                <span className="text-[9px] uppercase font-bold tracking-widest text-[var(--fuchsia)] block">Brera Archive</span>
+                <span className="text-xs font-bold text-[var(--deep)] block">Max Mara Studio Blazer</span>
+                <span className="text-[10px] text-stone-500">Swapped for 45 CR · Chiara M.</span>
+              </div>
             </div>
-            <div className="relative mt-8 md:mt-20">
-              <img
-                src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=900&auto=format&fit=crop&q=85"
-                alt="Contemporary editorial outfit"
-                className="w-full h-[260px] md:h-[400px] object-cover rounded-[12px_12px_140px_140px] md:rounded-[12px_12px_180px_180px] shadow-md"
-              />
-              <span className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm text-[10px] tracking-wider uppercase px-2.5 py-1 rounded-full text-[var(--deep)] font-bold">
-                Navigli Edit
-              </span>
+
+            <div className="relative space-y-2 mt-8 lg:mt-14">
+              <div className="overflow-hidden rounded-2xl border border-stone-200 shadow-lg aspect-[3/4] bg-stone-100">
+                <img
+                  src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=900&auto=format&fit=crop&q=85"
+                  alt="Milanese designer swapping chore jacket"
+                  className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+                />
+              </div>
+              <div className="bg-white/90 backdrop-blur-sm p-2.5 rounded-xl border border-stone-200 text-left">
+                <span className="text-[9px] uppercase font-bold tracking-widest text-stone-600 block">Navigli Wardrobe</span>
+                <span className="text-xs font-bold text-[var(--deep)] block">Engineered Chore Jacket</span>
+                <span className="text-[10px] text-stone-500">Available · Matteo R.</span>
+              </div>
             </div>
           </div>
-          <div className="font-serif italic text-lg md:text-xl text-right mt-4 text-[var(--fuchsia)]">
-            Good clothes deserve another story.
+
+          <div className="font-serif italic text-sm text-right mt-3 text-stone-500">
+            Milanese fashion, re-circulated with purpose.
           </div>
         </div>
       </div>

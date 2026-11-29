@@ -1,42 +1,45 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { useApp } from '../context/AppContext';
 
 export default function Footer() {
-  const { setIsAdminOpen, setIsListItemOpen, setIsProfileOpen } = useApp();
+  const { setIsListItemOpen, setIsProfileOpen } = useApp();
 
   return (
-    <footer className="bg-[#718b77] text-white py-10 px-[5%]">
-      <div className="max-w-[1440px] mx-auto flex flex-col md:flex-row justify-between items-center gap-6 text-center md:text-left">
-        <div>
-          <a href="#top" className="font-serif text-3xl font-bold tracking-[-0.06em] text-white">
-            ancora<span className="text-[#f5e9e9]">.</span>
-          </a>
-          <p className="text-[11px] text-[#f5e9e9]/90 mt-1">
-            © {new Date().getFullYear()} Ancora Exchange. Made for wardrobes with stories.
+    <footer className="bg-[#1C1D1B] text-[#FAF8F5] py-14 px-[5%] border-t border-stone-800">
+      <div className="max-w-[1440px] mx-auto flex flex-col md:flex-row justify-between items-center gap-8 text-center md:text-left">
+        <div className="space-y-1.5">
+          <Link href="/" className="font-serif text-3xl font-bold tracking-tight text-white">
+            ancora<span className="text-[var(--fuchsia)]">.</span>
+          </Link>
+          <p className="text-xs text-stone-400">
+            Milan Circular Wardrobe Collective · Wear. Swap. Repeat.
           </p>
-          <p className="text-[10px] text-[#f5e9e9]/70 mt-0.5">
-            Milan · Roma · Firenze · Torino
+          <p className="text-[10px] text-stone-500">
+            Brera · Navigli · Porta Nuova · Isola · Porta Romana · CityLife
           </p>
         </div>
 
-        <nav className="flex flex-wrap justify-center gap-6 text-xs font-bold uppercase tracking-wider text-[#f5e9e9]">
-          <a href="#explore" className="hover:text-white transition">Explore (100+)</a>
-          <a href="#how-it-works" className="hover:text-white transition">How it Works</a>
+        <nav className="flex flex-wrap justify-center gap-6 text-xs font-bold uppercase tracking-wider text-stone-300">
+          <a href="#rack" className="hover:text-white transition">The Exchange Rack</a>
+          <a href="#how-it-works" className="hover:text-white transition">How It Works</a>
           <button onClick={() => setIsListItemOpen(true)} className="hover:text-white transition uppercase">
-            List a Piece
+            + Offer a Piece
           </button>
           <button onClick={() => setIsProfileOpen(true)} className="hover:text-white transition uppercase">
-            My Account
+            My Wardrobe
           </button>
-          <button
-            onClick={() => setIsAdminOpen(true)}
-            className="hover:text-white transition uppercase text-[var(--pink)]"
-          >
+          <Link href="/admin" className="text-stone-400 hover:text-white transition uppercase">
             Admin Portal ⚙
-          </button>
+          </Link>
         </nav>
+      </div>
+
+      <div className="max-w-[1440px] mx-auto mt-10 pt-6 border-t border-stone-800/80 flex flex-col sm:flex-row justify-between items-center gap-3 text-[10px] text-stone-500">
+        <span>© {new Date().getFullYear()} Ancora Fashion Exchange. Strictly circular. €0 cash required.</span>
+        <span>Transparent Appraisal Parity: 35% Retail + 45% Resale + 10% Ask = €1 : 1 Credit</span>
       </div>
     </footer>
   );

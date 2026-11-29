@@ -38,10 +38,11 @@ export default function SwapChatModal() {
     sendChatMessage(currentConv.id, text);
   };
 
+  const myId = currentUser?.id || 'guest-visitor';
   const otherParticipantName =
-    currentUser.id === currentConv?.lenderId ? currentConv?.claimerName : currentConv?.lenderName;
+    myId === currentConv?.lenderId ? currentConv?.claimerName : currentConv?.lenderName;
   const otherParticipantAvatar =
-    currentUser.id === currentConv?.lenderId
+    myId === currentConv?.lenderId
       ? 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80'
       : currentConv?.lenderAvatar;
   const otherParticipantLocation = currentConv?.lenderLocation;
@@ -171,7 +172,7 @@ export default function SwapChatModal() {
         {/* Messages Body */}
         <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-[var(--sage2)]">
           {currentConv?.messages.map((msg) => {
-            const isMe = msg.senderId === currentUser.id;
+            const isMe = msg.senderId === myId;
             return (
               <div
                 key={msg.id}
