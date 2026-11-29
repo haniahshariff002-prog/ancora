@@ -70,7 +70,7 @@ export default function Navbar() {
             href="/inbox"
             className="hidden sm:inline font-bold text-[#E3EDDF] hover:underline transition"
           >
-            📬 Track Orders ({unreadCount} new) →
+            Track Orders ({unreadCount} new) →
           </Link>
         </div>
         <div className="flex items-center gap-2">
