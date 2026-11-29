@@ -199,7 +199,7 @@ export default function CoordinationPage() {
                                 {item.credits} CR
                               </span>
                               <span className="text-[10px] text-[var(--ink)]/80">
-                                Est. €{item.originalPrice}
+                                Est. €{item.originalPrice || Math.round(item.credits * 3.2)}
                               </span>
                             </div>
                           </div>

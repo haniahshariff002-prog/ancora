@@ -422,7 +422,7 @@ export default function AdminDashboard() {
                       <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500">
                         Update Status:
                       </span>
-                      {(['Requested', 'Approved', 'Dispatched', 'Delivered', 'Completed'] as const).map(
+                      {(['Requested', 'Approved', 'Dispatched', 'Shipped', 'Delivered', 'Loved'] as const).map(
                         (status) => (
                           <button
                             key={status}

@@ -279,8 +279,8 @@ export default function ChiaraClosetPage() {
                         {item.description}
                       </p>
                       <div className="mt-2 text-[10px] text-[var(--ink)]/80 flex items-center justify-between">
-                        <span>Original: €{item.originalPrice}</span>
-                        <span>Resale: €{item.resaleValue}</span>
+                        <span>Original: €{item.originalPrice || Math.round(item.credits * 3.2)}</span>
+                        <span>Resale: €{item.resaleValue || Math.round(item.credits * 1.6)}</span>
                       </div>
                     </div>
 

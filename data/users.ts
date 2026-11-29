@@ -11,6 +11,7 @@ export interface UserProfile {
   rating: number;
   swapsCompleted: number;
   joinedDate: string;
+  memberSince?: string;
 }
 
 export interface UserReview {

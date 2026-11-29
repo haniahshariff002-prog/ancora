@@ -182,7 +182,7 @@ export default function CommunityPage() {
                         </span>
                       </div>
                       <p className="text-xs text-[var(--ink)] mt-0.5">
-                        {member.handle} · 📍 {member.location} · {member.swapsCompleted} Swaps · Member since {member.memberSince}
+                        {member.handle} · 📍 {member.location} · {member.swapsCompleted} Swaps · Member since {member.joinedDate || member.memberSince || 'October 2025'}
                       </p>
                       <p className="text-xs text-[var(--ink)]/80 mt-1.5 italic max-w-xl">
                         &ldquo;{member.bio}&rdquo;

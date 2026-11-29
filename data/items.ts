@@ -15,6 +15,8 @@ export interface FashionItem {
   lenderLocation: string;
   lenderRating: number;
   status: 'available' | 'reserved' | 'swapped';
+  originalPrice?: number;
+  resaleValue?: number;
 }
 
 export const SEEDED_ITEMS: FashionItem[] = [
