@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useApp } from '../context/AppContext';
 
 export default function ProfileModal() {
@@ -318,20 +319,18 @@ export default function ProfileModal() {
                         <strong className="text-[var(--fuchsia)] whitespace-nowrap">
                           {s.totalCredits} credits
                         </strong>
-                        <button
-                          type="button"
+                        <Link
+                          href="/inbox"
                           onClick={() => {
                             setIsProfileOpen(false);
                             if (s.items[0]) {
                               openChatForSwap(s.items[0], s.id);
-                            } else {
-                              setIsChatOpen(true);
                             }
                           }}
-                          className="bg-[var(--deep)] hover:bg-[var(--fuchsia)] text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full transition shadow-xs"
+                          className="bg-[var(--deep)] hover:bg-[var(--fuchsia)] text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full transition shadow-xs flex items-center gap-1"
                         >
-                          💬 Chat / Meetup
-                        </button>
+                          📬 Track in Inbox
+                        </Link>
                       </div>
                     </div>
                   </div>

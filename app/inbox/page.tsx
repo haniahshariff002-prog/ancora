@@ -177,7 +177,7 @@ export default function InboxPage() {
               Active Customer Actor:
             </span>
             <div className="flex items-center gap-1.5 flex-wrap">
-              {users.slice(0, 4).map((u) => {
+              {users.filter((u) => u.role !== 'admin').map((u) => {
                 const isSelected = u.id === currentUser.id;
                 return (
                   <button

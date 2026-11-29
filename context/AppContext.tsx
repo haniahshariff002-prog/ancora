@@ -467,6 +467,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     newConvs = conversations,
     newSaved = savedItemIds
   ) => {
+    if (typeof window === 'undefined') return;
     try {
       localStorage.setItem('ancora_items', JSON.stringify(newItems));
       localStorage.setItem('ancora_users', JSON.stringify(newUsers));

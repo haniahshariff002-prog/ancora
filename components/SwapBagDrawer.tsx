@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useApp } from '../context/AppContext';
 
 export default function SwapBagDrawer() {
@@ -104,16 +105,15 @@ export default function SwapBagDrawer() {
           >
             <p>{feedback.message}</p>
             {!feedback.isError && (
-              <button
-                type="button"
+              <Link
+                href="/inbox"
                 onClick={() => {
                   setIsBagOpen(false);
-                  setIsChatOpen(true);
                 }}
                 className="mt-2.5 inline-flex items-center gap-1.5 bg-[var(--deep)] text-white text-[10px] font-bold uppercase tracking-wider px-3.5 py-1.5 rounded-full hover:bg-[var(--fuchsia)] transition shadow-xs"
               >
-                💬 Open Chat to Arrange Meetup →
-              </button>
+                📬 Track Order &amp; Message in Inbox →
+              </Link>
             )}
           </div>
         )}
