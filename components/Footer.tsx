@@ -23,8 +23,8 @@ export default function Footer() {
         </div>
 
         <nav className="flex flex-wrap justify-center gap-6 text-xs font-bold uppercase tracking-wider text-stone-300">
-          <a href="#rack" className="hover:text-white transition">The Exchange Rack</a>
-          <a href="#how-it-works" className="hover:text-white transition">How It Works</a>
+          <Link href="/#articles-strip" className="hover:text-white transition">Curated Pieces</Link>
+          <Link href="/#how-it-works" className="hover:text-white transition">How It Works</Link>
           <button onClick={() => setIsListItemOpen(true)} className="hover:text-white transition uppercase">
             + Offer a Piece
           </button>

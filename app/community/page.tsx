@@ -8,6 +8,8 @@ import ProductModal from '../../components/ProductModal';
 import SwapBagDrawer from '../../components/SwapBagDrawer';
 import ProfileModal from '../../components/ProfileModal';
 import ListItemModal from '../../components/ListItemModal';
+import AuthModal from '../../components/AuthModal';
+import LevitatingBag from '../../components/LevitatingBag';
 import AdminDashboard from '../../components/AdminDashboard';
 import SwapChatModal from '../../components/SwapChatModal';
 import Footer from '../../components/Footer';
@@ -300,10 +302,12 @@ export default function CommunityPage() {
       </section>
 
       {/* Global Modals */}
+      <LevitatingBag />
       <ProductModal />
       <SwapBagDrawer />
       <ProfileModal />
       <ListItemModal />
+      <AuthModal />
       <AdminDashboard />
       <SwapChatModal />
 

@@ -8,6 +8,8 @@ import ProductModal from '../../components/ProductModal';
 import SwapBagDrawer from '../../components/SwapBagDrawer';
 import ProfileModal from '../../components/ProfileModal';
 import ListItemModal from '../../components/ListItemModal';
+import AuthModal from '../../components/AuthModal';
+import LevitatingBag from '../../components/LevitatingBag';
 import AdminDashboard from '../../components/AdminDashboard';
 import SwapChatModal from '../../components/SwapChatModal';
 import Footer from '../../components/Footer';
@@ -20,24 +22,33 @@ export default function ChiaraClosetPage() {
     setSelectedItem,
     setIsListItemOpen,
     openChatForSwap,
-    adminUpdateItemStatus
+    adminUpdateItemStatus,
+    searchQuery
   } = useApp();
 
   const activeUser = currentUser || users[0];
   const [statusFilter, setStatusFilter] = useState<'all' | 'available' | 'swapped'>('all');
 
   // Filter items belonging to active user
-  const chiaraItems = items.filter(
-    (item) => item.lenderId === activeUser.id || item.lenderName.toLowerCase().includes('chiara')
-  );
+  const chiaraItems = items.filter((item) => item.lenderId === activeUser.id);
 
   const availableItems = chiaraItems.filter((item) => item.status === 'available');
   const swappedItems = chiaraItems.filter((item) => item.status === 'swapped');
 
   const displayedItems = chiaraItems.filter((item) => {
-    if (statusFilter === 'available') return item.status === 'available';
-    if (statusFilter === 'swapped') return item.status === 'swapped';
-    return true;
+    const matchesStatus =
+      statusFilter === 'available'
+        ? item.status === 'available'
+        : statusFilter === 'swapped'
+        ? item.status === 'swapped'
+        : true;
+    const q = searchQuery.trim().toLowerCase();
+    const matchesQuery =
+      !q ||
+      item.name.toLowerCase().includes(q) ||
+      item.brand.toLowerCase().includes(q) ||
+      item.category.toLowerCase().includes(q);
+    return matchesStatus && matchesQuery;
   });
 
   const totalCreditsPotential = chiaraItems.reduce((acc, curr) => acc + curr.credits, 0);
@@ -331,10 +342,12 @@ export default function ChiaraClosetPage() {
       </section>
 
       {/* Global Modals */}
+      <LevitatingBag />
       <ProductModal />
       <SwapBagDrawer />
       <ProfileModal />
       <ListItemModal />
+      <AuthModal />
       <AdminDashboard />
       <SwapChatModal />
 

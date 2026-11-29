@@ -44,7 +44,7 @@ export default function Navbar() {
     : 0;
 
   const navLinks = [
-    { href: '/', label: 'The Exchange', badge: null },
+    { href: '/', label: 'Homepage', badge: null },
     {
       href: '/closet',
       label: currentUser ? `${currentUser.name.split(' ')[0]}'s Wardrobe` : 'Wardrobes',
@@ -78,7 +78,7 @@ export default function Navbar() {
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search 105+ Milanese garments, coats, denim, silks..."
+              placeholder="Search corsets, jackets, sweaters, ties..."
               className="w-full bg-stone-100/80 hover:bg-stone-100 border border-stone-200 rounded-full py-2 pl-11 pr-4 text-xs text-[var(--deep)] outline-none transition focus:border-[var(--fuchsia)] focus:bg-white"
             />
             {searchQuery && (
