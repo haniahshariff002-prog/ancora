@@ -45,37 +45,17 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-md border-y border-stone-200/80 transition-all">
       {/* Top Menu Bar: Logo (back to main page) + Search + Profile/Offer */}
       <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-4 md:gap-7 px-[5%] py-3.5 md:py-4">
-        {/* Ancora Logo Mark + Wordmark (Back Link to Main Homepage) */}
+        {/* Official Ancora Logo (Back Link to Main Homepage) */}
         <Link
           href="/"
-          className="flex items-center gap-2.5 group shrink-0"
+          className="flex items-center group shrink-0"
           title="Return to Ancora Homepage"
         >
-          <svg
-            className="w-8 h-8 md:w-9 md:h-9 transition-transform duration-300 group-hover:scale-105"
-            viewBox="0 0 40 40"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <rect width="40" height="40" rx="12" fill="#F5E9E9" />
-            {/* Interlocking Circular Wardrobe Emblem */}
-            <path
-              d="M14 27C14 19.5 16.8 12 20 12C23.2 12 26 19.5 26 27"
-              stroke="#762445"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-            />
-            <path
-              d="M11.5 22.5C15 19.5 25 19.5 28.5 22.5"
-              stroke="#9C315F"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-            <circle cx="20" cy="10.5" r="2" fill="#9C315F" />
-          </svg>
-          <span className="font-serif text-2xl md:text-3xl font-bold tracking-[-0.04em] text-[var(--deep)]">
-            ancora<span className="text-[var(--fuchsia)]">.</span>
-          </span>
+          <img
+            src="/ancora-logo.jpg"
+            alt="Ancora"
+            className="h-10 md:h-12 w-auto object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
+          />
         </Link>
 
         {/* Search Bar */}
