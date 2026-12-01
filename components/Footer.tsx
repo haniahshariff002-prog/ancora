@@ -38,8 +38,8 @@ export default function Footer() {
       </div>
 
       <div className="max-w-[1440px] mx-auto mt-10 pt-6 border-t border-stone-800/80 flex flex-col sm:flex-row justify-between items-center gap-3 text-[10px] text-stone-500">
-        <span>© {new Date().getFullYear()} Ancora Fashion Exchange. Strictly circular. €0 cash required.</span>
-        <span>Transparent Appraisal Parity: 35% Retail + 45% Resale + 10% Ask = €1 : 1 Credit</span>
+        <span>© {new Date().getFullYear()} Ancora Fashion Baratto. Trade used pieces for fair credit value—elevated thrift across Milan.</span>
+        <span>35% Retail + 45% Resale + 10% Ask = €1 : 1 Credit Value</span>
       </div>
     </footer>
   );

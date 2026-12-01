@@ -48,7 +48,7 @@ export default function HowItWorks() {
                 Value
               </h3>
               <p className="text-xs text-stone-500">
-                Upload piece · €1 = 1 CR
+                Upload used pieces · Fair credit value
               </p>
             </div>
           </button>
@@ -79,10 +79,10 @@ export default function HowItWorks() {
 
             <div className="space-y-1">
               <h3 className="font-serif text-2xl font-bold text-[var(--deep)]">
-                Swap 1:1
+                Trade 1:1
               </h3>
               <p className="text-xs text-stone-500">
-                Milan meetups · €0 cash
+                Modern baratto · €0 cash
               </p>
             </div>
           </Link>
@@ -120,7 +120,7 @@ export default function HowItWorks() {
                 Re-circulate
               </h3>
               <p className="text-xs text-stone-500">
-                Wear · Return · Refresh
+                Elevated thrift · Wear &amp; refresh
               </p>
             </div>
           </Link>

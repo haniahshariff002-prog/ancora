@@ -4,10 +4,11 @@ import { AppProvider } from '../context/AppContext';
 
 export const metadata: Metadata = {
   title: 'ancora. — Wear. Swap. Repeat.',
-  description: 'Swap your unworn favorites for verified fits across Milan and Italy with zero cash required.',
+  description: 'Exchange unworn pieces for credits and refresh your wardrobe with styles all across Milan. Modern baratto, elevated thrift, and 1:1 trade of used luxury for fair credit value.',
+  keywords: ['trade', 'baratto', 'thrift', 'used', 'value', 'Milan fashion exchange', 'ancora'],
   openGraph: {
     title: 'ancora. — Wear. Swap. Repeat.',
-    description: 'Exchange unworn pieces for credits, and refresh your wardrobe with verified fits across Milan—without spending a single euro.',
+    description: 'Exchange unworn pieces for credits and refresh your wardrobe with styles all across Milan.',
     images: ['https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=1200&auto=format&fit=crop&q=85']
   }
 };

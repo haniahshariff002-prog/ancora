@@ -25,7 +25,7 @@ export default function Hero() {
         {/* Elongated Ad Copy Centered Between */}
         <div className="animate-hero-fade-1 mt-8 md:mt-12 max-w-[860px] mx-auto px-4">
           <p className="font-serif text-xl sm:text-2xl md:text-3xl leading-[1.45] text-stone-700 font-normal tracking-[-0.01em]">
-            Exchange unworn pieces and refresh your wardrobe with new styles all across Milan without spending a single euro.
+            Exchange unworn pieces for credits and refresh your wardrobe with styles all across Milan
           </p>
         </div>
 
@@ -56,14 +56,14 @@ export default function Hero() {
           <span className="mx-8 text-[var(--fuchsia)] italic font-serif normal-case tracking-normal text-sm">
             Good clothes deserve another story.
           </span>
-          <span className="mx-8">Milan-born style exchange</span>
-          <span className="mx-8">Brera · Navigli · Isola · Porta Nuova</span>
+          <span className="mx-8">Milanese baratto · Curated thrift</span>
+          <span className="mx-8">Trade used pieces for fair credit value</span>
           <span className="mx-8">Wear. Swap. Repeat.</span>
           <span className="mx-8 text-[var(--fuchsia)] italic font-serif normal-case tracking-normal text-sm">
             Good clothes deserve another story.
           </span>
-          <span className="mx-8">Milan-born style exchange</span>
-          <span className="mx-8">Brera · Navigli · Isola · Porta Nuova</span>
+          <span className="mx-8">Milanese baratto · Curated thrift</span>
+          <span className="mx-8">Trade used pieces for fair credit value</span>
         </div>
       </div>
     </section>
