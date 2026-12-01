@@ -53,15 +53,9 @@ export default function Hero() {
       <div className="w-full border-t border-stone-200/80 bg-[#FAF8F5]/70 backdrop-blur-xs py-3.5 overflow-hidden select-none">
         <div className="animate-editorial-marquee text-[11px] uppercase tracking-[0.28em] text-stone-500 font-medium whitespace-nowrap">
           <span className="mx-8">Wear. Swap. Repeat.</span>
-          <span className="mx-8 text-[var(--fuchsia)] italic font-serif normal-case tracking-normal text-sm">
-            Good clothes deserve another story.
-          </span>
           <span className="mx-8">Milanese baratto · Curated thrift</span>
           <span className="mx-8">Trade used pieces for fair credit value</span>
           <span className="mx-8">Wear. Swap. Repeat.</span>
-          <span className="mx-8 text-[var(--fuchsia)] italic font-serif normal-case tracking-normal text-sm">
-            Good clothes deserve another story.
-          </span>
           <span className="mx-8">Milanese baratto · Curated thrift</span>
           <span className="mx-8">Trade used pieces for fair credit value</span>
         </div>
